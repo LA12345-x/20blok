@@ -1677,7 +1677,7 @@ function searchView(){
   input.addEventListener("keydown",e=>{ if(e.key==="Enter"){ const f=box.querySelector(".s-row"); if(f){ e.preventDefault(); f.click(); } } else if(e.key==="Escape"){ input.value=""; input.dispatchEvent(new Event("input")); } });
   setTimeout(()=>{ sRun(q0, box, count); if (matchMedia("(hover:hover)").matches || !q0) input.focus({preventScroll:true}); }, 0);
   document.title = (q0? "“"+q0+"”: " : "")+"Search | 20 Blok";
-  return [pastHero("Every story, person, song and topic from every issue."), pastSwitch("search"),
+  return [pastHero("Three ways in. By Issue: every issue, newest first. By Blok: every piece of the same blok, side by side. Search: find any story, person, song or topic."), pastSwitch("search"),
     el("div",{class:"s-wrap"}, el("label",{class:"s-field"}, icon("M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zm9 16-4.3-4.3"), input), count, box)];
 }
 document.addEventListener("keydown", e=>{ if (e.key!=="/" || e.metaKey || e.ctrlKey || e.altKey) return; const t=e.target; if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return; e.preventDefault(); if (curRoute()==="search"){ const i=document.getElementById("s-q"); if(i) i.focus(); } else go("search"); });
