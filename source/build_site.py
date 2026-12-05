@@ -1027,7 +1027,7 @@ function searchView(){
   const q0 = new URLSearchParams(location.search).get("q") || "";
   const input = el("input",{id:"s-q",type:"search",class:"s-input",placeholder:"Search stories, people, songs, topics…",autocomplete:"off",spellcheck:"false",enterkeyhint:"search","aria-label":"Search 20 Blok",value:q0});
   const count = el("p",{class:"s-count","aria-live":"polite"}), box = el("div",{class:"s-results"});
-  input.addEventListener("input",()=>{ clearTimeout(SRCH.t); SRCH.t = setTimeout(()=>{ const v=input.value; const u = v.trim() ? "/search?q="+encodeURIComponent(v.trim()) : "/search"; history.replaceState({}, "", u); document.title = (v.trim()? "“"+v.trim()+"”: " : "")+"Search | 20 Blok"; sRun(v, box, count); }, 90); });
+  input.addEventListener("input",()=>{ clearTimeout(SRCH.t); SRCH.t = setTimeout(()=>{ const v=input.value; const u = v.trim() ? "/search?q="+encodeURIComponent(v.trim()) : "/search"; const had = new URLSearchParams(location.search).get("q"); if (v.trim() && !had) history.pushState({}, "", u); else history.replaceState({}, "", u); document.title = (v.trim()? "“"+v.trim()+"”: " : "")+"Search | 20 Blok"; sRun(v, box, count); }, 90); });
   input.addEventListener("keydown",e=>{ if(e.key==="Enter"){ const f=box.querySelector(".s-row"); if(f){ e.preventDefault(); f.click(); } } else if(e.key==="Escape"){ input.value=""; input.dispatchEvent(new Event("input")); } });
   setTimeout(()=>{ sRun(q0, box, count); if (matchMedia("(hover:hover)").matches || !q0) input.focus({preventScroll:true}); }, 0);
   document.title = (q0? "“"+q0+"”: " : "")+"Search | 20 Blok";
