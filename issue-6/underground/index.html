@@ -1589,6 +1589,8 @@ function albumView(slug, tslug){
 }
 const SRCH = {idx:null, t:null};
 function sNorm(s){ return (s||"").toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g,"").replace(/[’‘]/g,"'").replace(/[“”]/g,'"'); }
+// same length as the original text, so highlight positions line up (NFKD can turn "…" into "...")
+function sNormKeep(t){ let o=""; for (let i=0;i<t.length;i++){ const c=t[i], n=sNorm(c); o += n.length===1 ? n : (c.toLowerCase().length===1 ? c.toLowerCase() : " "); } return o; }
 function sBodyText(b){
   const o=[]; (b.body||[]).forEach(x=>{ if(x.text) o.push(x.text); if(x.items) o.push(x.items.join(" ")); if(x.cap) o.push(x.cap); if(x.alt) o.push(x.alt); if(x.label) o.push(x.label); });
   (b.links||[]).forEach(l=>o.push(l.label||"")); return o.join(" ").replace(/\s+/g," ");
@@ -1615,32 +1617,36 @@ function sIndex(){
   return SRCH.idx = rows;
 }
 const SW = {title:12, people:9, blok:6, tags:6, iss:4, dek:4, body:1};
+function sEsc(x){ return x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"); }
+// Whole words only ("ai" never matches "aired"). Plurals count (song/songs). The last word may match as a prefix
+// while typing, but only once it's 4+ letters ("dystop" finds Dystopique).
+function sRe(tk, last, g){ const pre = last && tk.length>=4; return new RegExp("(^|[^a-z0-9])("+sEsc(tk)+(pre?"[a-z0-9]*":"(?:s|es|'s)?(?![a-z0-9])")+")", g?"g":""); }
 function sScore(r, toks, q){
   let total = 0;
   for (let k=0;k<toks.length;k++){
-    const tk = toks[k], last = k===toks.length-1; let best = 0;
-    const wordRe = new RegExp("(^|[^a-z0-9])"+tk.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+(last?"":"($|[^a-z0-9])"));
+    const re = sRe(toks[k], k===toks.length-1); let best = 0;
     for (const f in SW){ const v = r.f[f]; if (!v) continue;
-      if (wordRe.test(v)) best = Math.max(best, SW[f]*(f==="body"? Math.min(3, 1+v.split(tk).length/6) : 1));
-      else if (tk.length>=3 && v.includes(tk)) best = Math.max(best, SW[f]*0.4); }
+      if (re.test(v)) best = Math.max(best, SW[f]*(f==="body" ? Math.min(3, 1+(v.match(sRe(toks[k], k===toks.length-1, true))||[]).length/4) : 1)); }
     if (!best) return 0; total += best;
   }
-  if (q.length>2 && r.f.title.includes(q)) total += 10;
+  if (q.length>2 && sRe(q, true).test(r.f.title)) total += 10;
   if (r.kind==="issue" && r.f.iss===q) total += 30;
   return total + (r.iss||0)*0.01;
 }
 function sMark(text, toks){
   const frag = document.createDocumentFragment(); if (!text) return frag;
-  const nt = sNorm(text); const hits = [];
-  toks.forEach(tk=>{ if(!tk) return; let i = 0; while((i = nt.indexOf(tk, i)) !== -1){ hits.push([i, i+tk.length]); i += tk.length; } });
+  const nt = sNormKeep(text); const hits = [];
+  toks.forEach((tk,k)=>{ if(!tk) return; const re = sRe(tk, k===toks.length-1, true); let m; while((m = re.exec(nt))){ const a = m.index + m[1].length; hits.push([a, a+m[2].length]); if (m[0].length===0) re.lastIndex++; } });
   hits.sort((a,b)=>a[0]-b[0]); let pos = 0;
   hits.forEach(([a,b])=>{ if (a < pos) return; if (a > pos) frag.append(text.slice(pos,a)); frag.append(el("mark",{text:text.slice(a,b)})); pos = b; });
   frag.append(text.slice(pos)); return frag;
 }
 function sSnippet(r, toks){
-  const inTop = toks.every(tk=>r.f.title.includes(tk)||r.f.dek.includes(tk));
+  const has = (v,tk,k)=>sRe(tk, k===toks.length-1).test(v);
+  const inTop = toks.every((tk,k)=>has(r.f.title,tk,k)||has(r.f.dek,tk,k));
   if (inTop || !r.body) return r.dek;
-  const nb = sNorm(r.body); let i = -1; for (const tk of toks){ i = nb.indexOf(tk); if (i>=0) break; }
+  const nb = sNormKeep(r.body); let i = -1;
+  for (let k=0;k<toks.length;k++){ const m = sRe(toks[k], k===toks.length-1).exec(nb); if (m){ i = m.index + m[1].length; break; } }
   if (i < 0) return r.dek;
   const a = Math.max(0, r.body.lastIndexOf(" ", Math.max(0,i-70))), b = Math.min(r.body.length, i+130);
   return (a>0?"…":"") + r.body.slice(a, b).trim() + (b<r.body.length?"…":"");
@@ -1659,7 +1665,7 @@ function sRun(q, box, count){
   if (!res.length){ box.append(el("p",{class:"s-none"}, "Nothing for “"+q.trim()+"”. Try a name, a blok or a topic, or ", el("a",{href:"/blok",text:"browse every blok →"}))); return; }
   res.slice(0,60).forEach(r=>{
     const src = r.imgUrl || (r.img && IMG[r.img]);
-    const chips = [...r.people, ...r.tags].filter(x=>toks.some(tk=>sNorm(x).includes(tk))).slice(0,4);
+    const chips = [...r.people, ...r.tags].filter(x=>toks.some((tk,k)=>sRe(tk, k===toks.length-1).test(sNorm(x)))).slice(0,4);
     box.append(el("a",{class:"s-row s-"+r.kind, href:r.href},
       el("span",{class:"s-img"+(src?"":" s-noimg")}, src ? el("img",{src,alt:"",loading:"lazy"}) : el("span",{text:"✦"})),
       el("span",{class:"s-body"},
