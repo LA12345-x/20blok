@@ -1009,6 +1009,8 @@ function sRun(q, box, count){
   if (!toks.length){ box.append(el("div",{class:"s-empty"}, el("p",{class:"s-try",text:"Try a topic"}),
       el("div",{class:"s-chips"}, sChips().map(t=>el("button",{type:"button",class:"s-chip",text:t,onclick:()=>{ const i=document.getElementById("s-q"); i.value=t; i.dispatchEvent(new Event("input")); i.focus(); }}))))); return; }
   const res = sIndex().map(r=>[sScore(r,toks,nq),r]).filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0]).map(x=>x[1]);
+  const bq = nq.replace(/[^a-z0-9 ]/g,"").trim(); const bg = bq.length>=3 ? blokGroups().find(g=>{ const n=sNorm(g.name).replace(/[^a-z0-9 ]/g,"").trim(), sl=g.slug.replace(/-/g,""); return n===bq || sl===bq.replace(/ /g,"") || n.replace(/ /g,"")===bq.replace(/ /g,"") || (bq.length>=4 && n.startsWith(bq)); }) : null;
+  if (bg) box.append(el("a",{class:"s-blok",href:"/blok/"+bg.slug}, el("span",{class:"s-blok-name",text:(bg.emoji?bg.emoji+" ":"")+bg.name}), el("span",{text:"Every "+bg.name+" from every issue · "+bg.pieces.length+(bg.pieces.length===1?" piece →":" pieces →")})));
   count.textContent = res.length ? res.length+(res.length===1?" result":" results")+" for “"+q.trim()+"”" : "";
   if (!res.length){ box.append(el("p",{class:"s-none"}, "Nothing for “"+q.trim()+"”. Try a name, a blok or a topic, or ", el("a",{href:"/blok",text:"browse every blok →"}))); return; }
   res.slice(0,60).forEach(r=>{
@@ -1062,6 +1064,9 @@ SEARCH_CSS = """.nav-search{padding:0 12px!important}
 .s-tags span{padding:3px 8px;border-radius:999px;border:1px solid var(--line);font-size:11.5px;color:var(--muted)}
 .s-row mark{background:transparent;color:var(--fg);box-shadow:inset 0 -.38em 0 rgba(224,71,60,.55);border-radius:1px}
 .s-label mark{color:var(--fg);box-shadow:none}
+.s-blok{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 14px;padding:14px 16px;border-radius:14px;border:2px solid var(--fg);background:var(--panel);box-shadow:0 5px 0 var(--red-deep);text-decoration:none;color:var(--fg-soft, #c9c9ce);font-size:14px}
+.s-blok-name{padding:5px 10px;border-radius:4px;background:var(--red);color:#fff;font-weight:800;font-size:13px;letter-spacing:2px;text-transform:uppercase;box-shadow:0 3px 0 var(--red-deep)}
+@media (hover:hover){.s-blok:hover{color:var(--fg)}}
 .s-empty{padding:6px 2px}
 .s-try{margin:6px 0 10px;font-weight:700;font-size:11px;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase}
 .s-chips{display:flex;flex-wrap:wrap;gap:8px}
