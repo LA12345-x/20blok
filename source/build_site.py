@@ -524,7 +524,7 @@ R('p.here?{href:"/"}:', 'p.path?{href:p.path}:p.here?{href:"/"}:')
 R('{n:7,t:"Retail Mindset",d:"Oct 28, 2026",here:true,', '{n:7,t:"Retail Mindset",d:"Oct 28, 2026",here:true,path:"/issue-7",')
 R('p.d+(p.here?" · on this site":" · on the newsletter")', 'p.d+((p.here||p.path)?" · on this site":" · on the newsletter")')
 R('"Issues 1 through 6 live on the newsletter. Tap a cover to read it. Issue 7 is the first one built as 20 Blok."',
-  '"Two ways to browse. By Issue: every issue, newest first. By Blok: every piece of the same blok, side by side."')
+  '"Three ways in. By Issue: every issue, newest first. By Blok: every piece of the same blok, side by side. Search: find any story, person, song or topic."')
 ARCH_JS = '''function archNotesView(){
   const a = ARCHIVE[CUR], N = a.notes;
   const sec=(h,...k)=>el("section",{class:"note"}, el("h3",{text:h}), ...k);
@@ -613,27 +613,29 @@ assert _m
 t = t[:_m.start()] + _m.group(1) + ' · <a href="/privacy">Privacy</a> · ' + _m.group(2) + t[_m.end():]
 # ---------- Browse by Blok: Past Issues switch (BY ISSUE | BY BLOK), /blok index, /blok/<name> section pages ----------
 BYBLOK_JS = r'''let PSEG_LAST = null;
+const PSEG_MODES = [["issue","/past-issues","BY ISSUE"],["blok","/blok","BY BLOK"],["search","/search","SEARCH"]];
 function pastSwitch(mode){
+  const idx = m => Math.max(0, PSEG_MODES.findIndex(x=>x[0]===m));
   const from = PSEG_LAST && PSEG_LAST!==mode ? PSEG_LAST : mode; PSEG_LAST = mode;
-  const s = el("nav",{class:"pseg"+(from==="blok"?" b":""),"aria-label":"Browse past issues"},
+  const s = el("nav",{class:"pseg","aria-label":"Browse past issues",style:"--i:"+idx(from)},
     el("span",{class:"pthumb","aria-hidden":"true"}),
-    el("a",{href:"/past-issues","aria-current":mode==="issue"?"page":null,text:"BY ISSUE"}),
-    el("a",{href:"/blok","aria-current":mode==="blok"?"page":null,text:"BY BLOK"}));
-  if (from!==mode) requestAnimationFrame(()=>requestAnimationFrame(()=>s.classList.toggle("b",mode==="blok")));
-  psegDrag(s, mode);
+    PSEG_MODES.map(([m,href,label])=>el("a",{href,"aria-current":m===mode?"page":null,text:label})));
+  if (from!==mode) requestAnimationFrame(()=>requestAnimationFrame(()=>s.style.setProperty("--i",idx(mode))));
+  psegDrag(s, idx(mode));
   return s;
 }
-function psegDrag(s, mode){
-  const th = s.querySelector(".pthumb"); let start=null, moved=false, base=0, w=0;
+function psegDrag(s, cur){
+  const th = s.querySelector(".pthumb"), links = [...s.querySelectorAll("a")], n = links.length;
+  let start=null, moved=false, base=0, w=0;
   s.addEventListener("pointerdown",e=>{ if(e.button!==0) return; const r=th.getBoundingClientRect(); if(e.clientX<r.left||e.clientX>r.right) return;
-    start=e.clientX; moved=false; w=th.offsetWidth; base=s.classList.contains("b")?w:0; s.setPointerCapture(e.pointerId); });
+    start=e.clientX; moved=false; w=th.offsetWidth; base=cur*w; s.setPointerCapture(e.pointerId); });
   s.addEventListener("pointermove",e=>{ if(start===null) return; const dx=e.clientX-start; if(Math.abs(dx)>4){ moved=true; s.classList.add("dragging"); }
-    if(!moved) return; const x=Math.max(0,Math.min(w,base+dx)); th.style.transform="translateX("+x+"px)";
-    s.querySelectorAll("a").forEach((a,i)=>a.classList.toggle("near",(i===1)===(x>w/2))); });
+    if(!moved) return; const x=Math.max(0,Math.min(w*(n-1),base+dx)); th.style.transform="translateX("+x+"px)";
+    const k=Math.round(x/w); links.forEach((a,i)=>a.classList.toggle("near",i===k)); });
   const end=()=>{ if(start===null) return; s.classList.remove("dragging");
-    if(moved){ const x=new DOMMatrixReadOnly(getComputedStyle(th).transform).m41; const toBlok = x>w/2; th.style.transform="";
-      s.querySelectorAll("a").forEach(a=>a.classList.remove("near")); s.classList.toggle("b",toBlok);
-      if (toBlok !== (mode==="blok")){ PSEG_LAST = toBlok?"blok":"issue"; setTimeout(()=>go(toBlok?"blok":"past-issues"),220); }
+    if(moved){ const x=new DOMMatrixReadOnly(getComputedStyle(th).transform).m41; const k=Math.max(0,Math.min(n-1,Math.round(x/w))); th.style.transform="";
+      links.forEach(a=>a.classList.remove("near")); s.style.setProperty("--i",k);
+      if (k!==cur){ PSEG_LAST = PSEG_MODES[k][0]; setTimeout(()=>go(PSEG_MODES[k][1].slice(1)),220); }
       const stop=ev=>{ ev.preventDefault(); ev.stopPropagation(); s.removeEventListener("click",stop,true); }; s.addEventListener("click",stop,true); setTimeout(()=>s.removeEventListener("click",stop,true),0); }
     start=null; };
   s.addEventListener("pointerup",end); s.addEventListener("pointercancel",end);
@@ -661,7 +663,7 @@ function stripCard(p){
 }
 function blokIndexView(){
   const groups = blokGroups();
-  return [pastHero("Two ways to browse. By Issue: every issue, newest first. By Blok: every piece of the same blok, side by side."), pastSwitch("blok"),
+  return [pastHero("Three ways in. By Issue: every issue, newest first. By Blok: every piece of the same blok, side by side. Search: find any story, person, song or topic."), pastSwitch("blok"),
     el("div",{class:"bands"}, groups.map(g=> el("section",{class:"band","aria-label":g.name},
       el("a",{class:"band-hero",href:"/blok/"+g.slug, style: g.hero ? "background-image:url('"+IMG[g.hero.img]+"')" : null},
         el("span",{class:"bh-emoji",text:g.emoji}), el("span",{class:"bh-name",text:g.name}),
@@ -681,11 +683,10 @@ function sectionView(slug){
     grid];
 }
 '''
-BYBLOK_CSS = '''.pseg{position:relative;display:inline-grid;grid-template-columns:1fr 1fr;padding:3px;margin:0 0 22px;border-radius:999px;border:1px solid var(--line);background:var(--panel);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+BYBLOK_CSS = '''.pseg{position:relative;display:inline-grid;grid-template-columns:repeat(3,1fr);padding:3px;margin:0 0 22px;border-radius:999px;border:1px solid var(--line);background:var(--panel);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .pseg a{position:relative;z-index:1;display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 18px;border-radius:999px;text-decoration:none;font-weight:700;font-size:12px;letter-spacing:1.5px;color:var(--muted);transition:color .28s ease}
 .pseg a[aria-current="page"]{color:var(--ink)}
-.pthumb{position:absolute;z-index:0;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:999px;background:var(--fg);box-shadow:0 2px 8px rgba(0,0,0,.35);transition:transform .32s cubic-bezier(.3,1.25,.5,1)}
-.pseg.b .pthumb{transform:translateX(100%)}
+.pthumb{position:absolute;z-index:0;top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/3);transform:translateX(calc(var(--i,0)*100%));border-radius:999px;background:var(--fg);box-shadow:0 2px 8px rgba(0,0,0,.35);transition:transform .32s cubic-bezier(.3,1.25,.5,1)}
 .pseg{touch-action:pan-y;-webkit-user-select:none;user-select:none}
 .pseg a{-webkit-user-drag:none}
 .pthumb{cursor:grab}
@@ -933,6 +934,141 @@ R('    else if (x.t==="cap") body.push(el("p",{class:"cap",text:x.text}));',
 R('h==="blok" ? blokIndexView() :', '/^music\\/[a-z0-9-]+(\\/[a-z0-9-]+)?$/.test(h) ? albumView(h.split("/")[1], h.split("/")[2]) : h==="blok" ? blokIndexView() :')
 R('  setTimeout(hydrateEmbeds,0);', '  if (/^music\\//.test(h)){ const mp=h.split("/"), al=ALBUMS[mp[1]], tk=al&&mp[2]?al.tracks.find(t=>trkSlug(t)===mp[2]):null; document.title = tk ? tk.title+" by "+al.artist+" | 20 Blok" : al ? al.title+" by "+al.artist+" | 20 Blok" : "Not found | 20 Blok"; }\n  plSync();\n  setTimeout(hydrateEmbeds,0);')
 # ---------- write ----------
+# ---------- Search: /search page, header icon, "/" shortcut (client-side over every issue, person, tag and song) ----------
+SEARCH_JS = r"""const SRCH = {idx:null, t:null};
+function sNorm(s){ return (s||"").toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g,"").replace(/[’‘]/g,"'").replace(/[“”]/g,'"'); }
+function sBodyText(b){
+  const o=[]; (b.body||[]).forEach(x=>{ if(x.text) o.push(x.text); if(x.items) o.push(x.items.join(" ")); if(x.cap) o.push(x.cap); if(x.alt) o.push(x.alt); if(x.label) o.push(x.label); });
+  (b.links||[]).forEach(l=>o.push(l.label||"")); return o.join(" ").replace(/\s+/g," ");
+}
+function sIndex(){
+  if (SRCH.idx) return SRCH.idx;
+  const issues = {}; issues[ISSUE] = {t: (CURRENT.find(b=>idParts(b.id)[1]==="straight-up")||{}).title || "", d:""};
+  Object.values(ARCHIVE).forEach(a=>issues[a.n]={t:a.title, d:a.date||a.month||"", cover:a.cover});
+  const rows = allPieces().filter(p=>p.title && p.title!=="Open").map(p=>{
+    const body = sBodyText(p);
+    return {kind:"story", href:"/"+p.id, img:p.img, iss:p.iss, label:"ISSUE "+p.iss+" · "+(p.name||""), title:p.title, dek:p.dek||"", body,
+      people:p.people||[], tags:p.tags||[], blok:p.name||"",
+      f:{title:sNorm(p.title), people:sNorm((p.people||[]).join(" | ")), blok:sNorm(p.name), tags:sNorm((p.tags||[]).join(" | ")), dek:sNorm(p.dek), body:sNorm(body), iss:"issue "+p.iss}};
+  });
+  Object.entries(issues).forEach(([n,a])=>{ if(!a.t) return;
+    rows.push({kind:"issue", href:"/issue-"+n, imgUrl: n==ISSUE ? null : null, img: (ARCHIVE[n]&&ARCHIVE[n].cover) || null, iss:+n, label:"ISSUE "+n+(a.d?" · "+a.d:""), title:a.t, dek:"The whole issue: every blok, the cover and the Back Page.", body:"", people:[], tags:[], blok:"",
+      f:{title:sNorm(a.t), people:"", blok:"", tags:"", dek:"", body:"", iss:sNorm("issue "+n)}}); });
+  Object.values(ALBUMS||{}).forEach(al=>{
+    rows.push({kind:"album", href:"/music/"+al.slug, imgUrl:alUrl(al,al.cover), iss:0, label:"ALBUM · "+al.artist+" · "+al.year, title:al.title, dek:al.desc||"", body:"", people:[al.artist], tags:["Music"], blok:"",
+      f:{title:sNorm(al.title), people:sNorm(al.artist), blok:"album music", tags:"music", dek:sNorm(al.desc), body:"", iss:""}});
+    al.tracks.forEach(tr=>rows.push({kind:"song", href:"/music/"+al.slug+"/"+tr.file.replace(/\.mp3$/,""), imgUrl:alUrl(al,tr.art), iss:0, label:"SONG · "+al.artist+" · "+al.title+" · TRACK "+tr.n, title:tr.title, dek:"", body:"", people:[al.artist], tags:["Music"], blok:"",
+      f:{title:sNorm(tr.title), people:sNorm(al.artist), blok:sNorm("song track "+al.title), tags:"music", dek:"", body:"", iss:""}}));
+  });
+  return SRCH.idx = rows;
+}
+const SW = {title:12, people:9, blok:6, tags:6, iss:4, dek:4, body:1};
+function sScore(r, toks, q){
+  let total = 0;
+  for (let k=0;k<toks.length;k++){
+    const tk = toks[k], last = k===toks.length-1; let best = 0;
+    const wordRe = new RegExp("(^|[^a-z0-9])"+tk.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+(last?"":"($|[^a-z0-9])"));
+    for (const f in SW){ const v = r.f[f]; if (!v) continue;
+      if (wordRe.test(v)) best = Math.max(best, SW[f]*(f==="body"? Math.min(3, 1+v.split(tk).length/6) : 1));
+      else if (tk.length>=3 && v.includes(tk)) best = Math.max(best, SW[f]*0.4); }
+    if (!best) return 0; total += best;
+  }
+  if (q.length>2 && r.f.title.includes(q)) total += 10;
+  if (r.kind==="issue" && r.f.iss===q) total += 30;
+  return total + (r.iss||0)*0.01;
+}
+function sMark(text, toks){
+  const frag = document.createDocumentFragment(); if (!text) return frag;
+  const nt = sNorm(text); const hits = [];
+  toks.forEach(tk=>{ if(!tk) return; let i = 0; while((i = nt.indexOf(tk, i)) !== -1){ hits.push([i, i+tk.length]); i += tk.length; } });
+  hits.sort((a,b)=>a[0]-b[0]); let pos = 0;
+  hits.forEach(([a,b])=>{ if (a < pos) return; if (a > pos) frag.append(text.slice(pos,a)); frag.append(el("mark",{text:text.slice(a,b)})); pos = b; });
+  frag.append(text.slice(pos)); return frag;
+}
+function sSnippet(r, toks){
+  const inTop = toks.every(tk=>r.f.title.includes(tk)||r.f.dek.includes(tk));
+  if (inTop || !r.body) return r.dek;
+  const nb = sNorm(r.body); let i = -1; for (const tk of toks){ i = nb.indexOf(tk); if (i>=0) break; }
+  if (i < 0) return r.dek;
+  const a = Math.max(0, r.body.lastIndexOf(" ", Math.max(0,i-70))), b = Math.min(r.body.length, i+130);
+  return (a>0?"…":"") + r.body.slice(a, b).trim() + (b<r.body.length?"…":"");
+}
+function sChips(){
+  const c = {}; allPieces().forEach(p=>{ (p.tags||[]).forEach(t=>c[t]=(c[t]||0)+1); });
+  return Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,14).map(x=>x[0]);
+}
+function sRun(q, box, count){
+  const nq = sNorm(q).trim().replace(/\s+/g," "); const toks = nq.split(" ").filter(Boolean);
+  box.replaceChildren(); count.textContent = "";
+  if (!toks.length){ box.append(el("div",{class:"s-empty"}, el("p",{class:"s-try",text:"Try a topic"}),
+      el("div",{class:"s-chips"}, sChips().map(t=>el("button",{type:"button",class:"s-chip",text:t,onclick:()=>{ const i=document.getElementById("s-q"); i.value=t; i.dispatchEvent(new Event("input")); i.focus(); }}))))); return; }
+  const res = sIndex().map(r=>[sScore(r,toks,nq),r]).filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0]).map(x=>x[1]);
+  count.textContent = res.length ? res.length+(res.length===1?" result":" results")+" for “"+q.trim()+"”" : "";
+  if (!res.length){ box.append(el("p",{class:"s-none"}, "Nothing for “"+q.trim()+"”. Try a name, a blok or a topic, or ", el("a",{href:"/blok",text:"browse every blok →"}))); return; }
+  res.slice(0,60).forEach(r=>{
+    const src = r.imgUrl || (r.img && IMG[r.img]);
+    const chips = [...r.people, ...r.tags].filter(x=>toks.some(tk=>sNorm(x).includes(tk))).slice(0,4);
+    box.append(el("a",{class:"s-row s-"+r.kind, href:r.href},
+      el("span",{class:"s-img"+(src?"":" s-noimg")}, src ? el("img",{src,alt:"",loading:"lazy"}) : el("span",{text:"✦"})),
+      el("span",{class:"s-body"},
+        el("span",{class:"s-label"}, sMark(r.label, toks)),
+        el("b",{class:"s-title"}, sMark(r.title, toks)),
+        (()=>{ const sn = sSnippet(r,toks); return sn ? el("span",{class:"s-snip"}, sMark(sn, toks)) : null; })(),
+        chips.length ? el("span",{class:"s-tags"}, chips.map(x=>el("span",{}, sMark(x,toks)))) : null)));
+  });
+}
+function searchView(){
+  const q0 = new URLSearchParams(location.search).get("q") || "";
+  const input = el("input",{id:"s-q",type:"search",class:"s-input",placeholder:"Search stories, people, songs, topics…",autocomplete:"off",spellcheck:"false",enterkeyhint:"search","aria-label":"Search 20 Blok",value:q0});
+  const count = el("p",{class:"s-count","aria-live":"polite"}), box = el("div",{class:"s-results"});
+  input.addEventListener("input",()=>{ clearTimeout(SRCH.t); SRCH.t = setTimeout(()=>{ const v=input.value; const u = v.trim() ? "/search?q="+encodeURIComponent(v.trim()) : "/search"; history.replaceState({}, "", u); document.title = (v.trim()? "“"+v.trim()+"”: " : "")+"Search | 20 Blok"; sRun(v, box, count); }, 90); });
+  input.addEventListener("keydown",e=>{ if(e.key==="Enter"){ const f=box.querySelector(".s-row"); if(f){ e.preventDefault(); f.click(); } } else if(e.key==="Escape"){ input.value=""; input.dispatchEvent(new Event("input")); } });
+  setTimeout(()=>{ sRun(q0, box, count); if (matchMedia("(hover:hover)").matches || !q0) input.focus({preventScroll:true}); }, 0);
+  document.title = (q0? "“"+q0+"”: " : "")+"Search | 20 Blok";
+  return [pastHero("Every story, person, song and topic from every issue."), pastSwitch("search"),
+    el("div",{class:"s-wrap"}, el("label",{class:"s-field"}, icon("M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zm9 16-4.3-4.3"), input), count, box)];
+}
+document.addEventListener("keydown", e=>{ if (e.key!=="/" || e.metaKey || e.ctrlKey || e.altKey) return; const t=e.target; if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return; e.preventDefault(); if (curRoute()==="search"){ const i=document.getElementById("s-q"); if(i) i.focus(); } else go("search"); });
+"""
+SEARCH_CSS = """.nav-search{padding:0 12px!important}
+.nav-search svg{width:18px;height:18px}
+.s-wrap{max-width:820px}
+.s-field{display:flex;align-items:center;gap:12px;padding:0 18px;border-radius:16px;background:var(--panel);border:1px solid var(--line);box-shadow:0 5px 0 #000;transition:border-color .2s ease}
+.s-field:focus-within{border-color:var(--fg)}
+.s-field svg{flex:none;width:22px;height:22px;color:var(--muted)}
+.s-input{flex:1;min-width:0;height:62px;border:0;outline:0;background:transparent;color:var(--fg);font:400 clamp(18px,2.4vw,22px)/1.2 var(--display, Georgia, serif)}
+.s-input::placeholder{color:var(--muted)}
+.s-input::-webkit-search-cancel-button{filter:invert(1);opacity:.6}
+.s-count{margin:16px 2px 8px;font-size:13px;color:var(--muted);min-height:1em}
+.s-results{display:flex;flex-direction:column}
+.s-row{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;align-items:start;padding:14px 4px;border-top:1px solid var(--line);text-decoration:none;color:var(--fg)}
+.s-row:last-child{border-bottom:1px solid var(--line)}
+@media (hover:hover){.s-row:hover .s-title{text-decoration:underline;text-underline-offset:3px}.s-row:hover .s-img img{filter:none}}
+.s-img{display:flex;align-items:center;justify-content:center;aspect-ratio:16/10;border-radius:10px;overflow:hidden;background:var(--panel-2)}
+.s-img img{width:100%;height:100%;object-fit:cover;filter:brightness(.9);transition:filter .2s ease}
+.s-song .s-img,.s-album .s-img{aspect-ratio:1;width:84px}
+.s-noimg span{font-size:26px;color:var(--muted)}
+.s-body{display:flex;flex-direction:column;gap:5px;min-width:0}
+.s-label{font-weight:700;font-size:10.5px;letter-spacing:1.5px;color:var(--red);text-transform:uppercase}
+.s-title{font-family:var(--display);font-weight:700;font-size:clamp(18px,2.2vw,22px);line-height:1.2}
+.s-snip{font-size:14.5px;line-height:1.5;color:var(--fg-soft, #c9c9ce);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.s-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.s-tags span{padding:3px 8px;border-radius:999px;border:1px solid var(--line);font-size:11.5px;color:var(--muted)}
+.s-row mark{background:transparent;color:var(--fg);box-shadow:inset 0 -.38em 0 rgba(224,71,60,.55);border-radius:1px}
+.s-label mark{color:var(--fg);box-shadow:none}
+.s-empty{padding:6px 2px}
+.s-try{margin:6px 0 10px;font-weight:700;font-size:11px;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase}
+.s-chips{display:flex;flex-wrap:wrap;gap:8px}
+.s-chip{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--fg);font:700 13px/1 inherit;cursor:pointer}
+@media (hover:hover){.s-chip:hover{border-color:var(--fg)}}
+.s-none{margin:18px 2px;color:var(--fg-soft, #c9c9ce)}
+@media (max-width:640px){.s-row{grid-template-columns:88px minmax(0,1fr);gap:12px}.s-song .s-img,.s-album .s-img{width:64px}.s-input{height:54px}.bar{position:relative}.brand{padding-right:34px}.logo{white-space:nowrap;flex:none}.nav-search{position:absolute;top:6px;right:0;min-height:32px!important;padding:0 6px!important}.nav-search svg{width:18px;height:18px}}
+"""
+R('let lastRoute = null;', SEARCH_JS + 'let lastRoute = null;')
+R('.issue-thumb{', SEARCH_CSS + '.issue-thumb{')
+R(': h==="blok" ? blokIndexView() :', ': h==="search" ? searchView() : h==="blok" ? blokIndexView() :')
+R('const active = /^music\\//.test(h) ? null :', 'const active = h==="search" ? "search" : /^music\\//.test(h) ? null :')
+R('    <a class="sub" href="https://lennylesser.beehiiv.com"', '    <a class="navlink nav-search" href="/search" data-route="search" aria-label="Search 20 Blok" title="Search (press /)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4.3-4.3"/></svg></a>\n    <a class="sub" href="https://lennylesser.beehiiv.com"')
 for b in data:
     for x in b["body"]:
         if x.get("t")=="link" and x.get("href","").startswith("#"): x["href"] = "/" + x["href"][1:]
@@ -1060,6 +1196,7 @@ for sl, al in ALBUMS.items():
         ts = t_["file"][:-4]
         urls.append(page("music/%s/%s" % (sl, ts), "%s by %s (from %s) | 20 Blok" % (t_["title"], al["artist"], al["title"]), short("Listen to “%s” by %s, track %d of %s. %s" % (t_["title"], al["artist"], t_["n"], al["title"], al["desc"])), au+t_["art"],
             "<h1>%s</h1><p>%s · track %d of <a href=\"/music/%s\">%s</a></p><ol>%s</ol>" % (H.escape(t_["title"]), H.escape(al["artist"]), t_["n"], sl, H.escape(al["title"]), tl)))
+urls.append(page("search", "Search 20 Blok: every story, person and song | 20 Blok", "Search every 20 Blok story from every issue by title, person, blok, topic or song. Culture, creativity and the internet by Lenny Lesser.", BRAND, "<h1>Search 20 Blok</h1><p>Every story, person, song and topic from every issue.</p>"))
 for r_, ti in [("feedback","Feedback"),("contact","Contact"),("welcome","Welcome"),("privacy","Privacy"),("all-time","All-Time"),("past-issues","Past Issues"),("issue-notes","Issue %d Notes" % ISSUE_NO),("bonus","Issue %d Notes" % ISSUE_NO)]:
     u = page(r_, ti+" — 20 Blok", home_desc, BRAND, "<h1>"+ti+"</h1>")
     if r_ not in ("bonus","welcome"): urls.append(u)
