@@ -1095,6 +1095,37 @@ dd = json.dumps(data, ensure_ascii=False).replace('</', '<\\/')
 t = t.replace('__DATA__', dd).replace('__IMAGES__', json.dumps(paths)).replace('__ARCHIVE__', json.dumps({str(k): v for k, v in ARCH.items()}, ensure_ascii=False).replace('</', '<\\/'))
 t = t.replace('https://unruly-reels-apqmcno.gamma.site/', 'https://unrulyreels.com')
 t = t.replace('__ALBUMS__', json.dumps(ALBUMS, ensure_ascii=False).replace('</', '<\\/'))
+# Dec 5: grid opens in the last-seen vote order (saved tallies), so bloks don't shuffle on load.
+def _stable_grid(s):
+    def R(a,b):
+        nonlocal s
+        assert a in s, "stable-grid patch: "+a[:60]
+        s=s.replace(a,b,1)
+    a='mine = lsGet(); for (const k in mine){ if (mine[k]===1) tallies[k] = (tallies[k]||0) + 1; else delete mine[k]; }'
+    R(a, a+'''
+    /* Dec 5: the grid opens in the order readers last saw (saved tallies), so it never shuffles on load.
+       First visit with nothing saved: the grid waits (hidden) for the live votes, up to 3 s. */
+    const TKEY = "blok20-tallies-v1";
+    let votesReady = false;
+    try{ const c = JSON.parse(localStorage.getItem(TKEY)||"null"); if (c && typeof c==="object"){ tallies = c; votesReady = true; } }catch(e){}
+    function saveTallies(){ try{ localStorage.setItem(TKEY, JSON.stringify(tallies)); }catch(e){} }
+    setTimeout(()=>{ if (!votesReady){ votesReady = true; refresh(); } }, 3000);''')
+    R('  tallies = t; mine = m; refresh();\n}','''  const ordr=()=>JSON.stringify([ranked().map(x=>x.id),curRoute()==="all-time"?allRanked().slice(0,60).map(x=>x.id):0]), before = ordr(), wasReady = votesReady;
+      tallies = t; mine = m; votesReady = true; saveTallies();
+      if (!wasReady || ordr()!==before) refresh(); else refreshScores();
+    }''')
+    R('  tallies = {...tallies, [id]:(tallies[id]||0) - prev + next};\n  refresh();','  tallies = {...tallies, [id]:(tallies[id]||0) - prev + next}; saveTallies();\n  refresh();')
+    R('const grid = el("ol",{class:"grid","aria-label"','const grid = el("ol",{class:"grid"+(votesReady?"":" pending"),"aria-label"')
+    R('function refresh(){','''function refreshScores(){
+      document.querySelectorAll('.vote[data-blok]').forEach(v=>{
+        const id=v.dataset.blok, on=(mine[id]||0)===1, up=v.querySelector("button.up"), sc=v.querySelector(".score");
+        if (up) up.setAttribute("aria-pressed",String(on)); if (sc) sc.textContent=String(tallies[id]||0);
+      });
+    }
+    function refresh(){''')
+    R('.tile.top{border:2px solid var(--fg)}','.tile.top{border:2px solid var(--fg)}\n.grid.pending{visibility:hidden}')
+    return s
+t = _stable_grid(t)
 import html as H, datetime as DT0
 SITE = "https://20blok.com"
 def page(route, title, desc, img, body_html, og_title=None, canonical=None):

@@ -104,6 +104,7 @@ main{padding-block:20px 64px}
 .tile.has-img::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.55) 0%,rgba(0,0,0,.05) 30%,rgba(0,0,0,.55) 55%,rgba(0,0,0,.92) 100%)}
 .tile > *{position:relative}
 .tile.top{border:2px solid var(--fg)}
+.grid.pending{visibility:hidden}
 .tile.top:not(.has-img){background:var(--fg);color:var(--ink)}
 .tile.top:not(.has-img) .dek{color:#3A3A40}
 .tile.top:not(.has-img) .label{background:var(--ink);color:var(--fg)}
@@ -626,6 +627,13 @@ let tallies = {}, mine = {}, shared = false, uid = null, votesCol = null, DB = n
 function lsGet(){ try{ return JSON.parse(localStorage.getItem("blok20-votes-"+ISSUE)||"{}"); }catch(e){ return {}; } }
 function lsSet(v){ try{ localStorage.setItem("blok20-votes-"+ISSUE, JSON.stringify(v)); }catch(e){} }
 mine = lsGet(); for (const k in mine){ if (mine[k]===1) tallies[k] = (tallies[k]||0) + 1; else delete mine[k]; }
+    /* Dec 5: the grid opens in the order readers last saw (saved tallies), so it never shuffles on load.
+       First visit with nothing saved: the grid waits (hidden) for the live votes, up to 3 s. */
+    const TKEY = "blok20-tallies-v1";
+    let votesReady = false;
+    try{ const c = JSON.parse(localStorage.getItem(TKEY)||"null"); if (c && typeof c==="object"){ tallies = c; votesReady = true; } }catch(e){}
+    function saveTallies(){ try{ localStorage.setItem(TKEY, JSON.stringify(tallies)); }catch(e){} }
+    setTimeout(()=>{ if (!votesReady){ votesReady = true; refresh(); } }, 3000);
 
 const SB_URL = "https://kuyhymlhaifxccovamdt.supabase.co", SB_KEY = "sb_publishable_hK_MKPDnsGxDUTu2zRWYgg_d4WSwjIS";
 let sb = null, sbReadyResolve = null;
@@ -636,8 +644,10 @@ async function loadVotes(){
   if (error) return;
   shared = true; const t = {}, m = {};
   data.forEach(v => { const k = vkey(v.issue, v.blok); t[k] = (t[k]||0) + 1; if (v.voter === uid) m[k] = 1; });
-  tallies = t; mine = m; refresh();
-}
+  const ordr=()=>JSON.stringify([ranked().map(x=>x.id),curRoute()==="all-time"?allRanked().slice(0,60).map(x=>x.id):0]), before = ordr(), wasReady = votesReady;
+      tallies = t; mine = m; votesReady = true; saveTallies();
+      if (!wasReady || ordr()!==before) refresh(); else refreshScores();
+    }
 async function connect(){
   if (!window.supabase || SB_URL.startsWith("__")){ sbReadyResolve(); return; }
   try{
@@ -655,7 +665,7 @@ async function connect(){
 async function vote(id, dir){
   const prev = mine[id]||0, next = prev===dir ? 0 : dir;
   mine = {...mine}; if (next) mine[id]=next; else delete mine[id];
-  tallies = {...tallies, [id]:(tallies[id]||0) - prev + next};
+  tallies = {...tallies, [id]:(tallies[id]||0) - prev + next}; saveTallies();
   refresh();
   if (shared && sb && uid){
     try{
@@ -699,7 +709,13 @@ document.addEventListener("click", e=>{
 });
 window.addEventListener("popstate", ()=>render(false));
 (function(){ const h=(location.hash||"").replace(/^#/,""); if (h && !isAuthHash(h) && (location.pathname==="/"||location.pathname==="")) history.replaceState({}, "", "/"+(h==="this-week"?"":h)); })();
-function refresh(){
+function refreshScores(){
+      document.querySelectorAll('.vote[data-blok]').forEach(v=>{
+        const id=v.dataset.blok, on=(mine[id]||0)===1, up=v.querySelector("button.up"), sc=v.querySelector(".score");
+        if (up) up.setAttribute("aria-pressed",String(on)); if (sc) sc.textContent=String(tallies[id]||0);
+      });
+    }
+    function refresh(){
   const blok = BLOKS.find(b=>b.id===curRoute());
   if (!blok){ render(true); return; }
   document.querySelectorAll('.vote[data-blok]').forEach(v=>{
@@ -936,7 +952,7 @@ function tileFor(b, r, all){
 }
 function gridView(all){
   const list = all ? allRanked() : ranked();
-  const grid = el("ol",{class:"grid","aria-label": all?"All-time ranking":"Issue "+CUR+" bloks, ranked"}, (all?list.slice(0,ALL_N):list).map((b,r)=>tileFor(b,r,all)));
+  const grid = el("ol",{class:"grid"+(votesReady?"":" pending"),"aria-label": all?"All-time ranking":"Issue "+CUR+" bloks, ranked"}, (all?list.slice(0,ALL_N):list).map((b,r)=>tileFor(b,r,all)));
   if (all) return [el("section",{class:"hero"}, el("p",{class:"eyebrow",text:"Experiment · every issue"}), el("h1",{text:"All-Time"}),
       el("p",{text:"The most uprated bloks from every issue, in one list. Every issue stays open for uprating."})), grid,
       list.length>ALL_N ? el("div",{class:"more-wrap"}, el("button",{type:"button",class:"sb-btn more-btn",onclick:()=>{ ALL_N+=20; render(false); }},"Show more")) : null];
