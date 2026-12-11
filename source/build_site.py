@@ -458,7 +458,7 @@ R('const BLOKS = __DATA__;', 'const CURRENT = __DATA__;\nlet BLOKS = CURRENT;')
 R('const ISSUE = %d;' % ISSUE_NO, '''const ISSUE = %d;
 let CUR = ISSUE;
 const ARCHIVE = __ARCHIVE__;
-const CUR_META = {n:ISSUE, title:"Retail Mindset", month:"October 2026", cover:"cover", cover_alt:"Issue 7 cover: Retail Mindset. Shoppers push carts down aisles stocked with headlines, charts and opinions. Are your opinions actually yours?"};
+const CUR_META = {n:ISSUE, title:"Retail Mindset", month:"October 2026", date:"Oct 28, 2026", cover:"cover", cover_alt:"Issue 7 cover: Retail Mindset. Shoppers push carts down aisles stocked with headlines, charts and opinions. Are your opinions actually yours?"};
 function meta(){ return ARCHIVE[CUR] || CUR_META; }
 function idParts(id){ const m=/^issue-(\\d+)\\/(.+)$/.exec(id); return m ? [+m[1], m[2]] : [ISSUE, id]; }
 function vkey(i, b){ return "issue-"+i+"/"+b; }
@@ -512,6 +512,7 @@ R('el("b",{text:"Issue notes: what changed, the bonus pick and the sign-off →"
 # article
 t = t.replace('el("a",{class:"back",href:"/",text:"← BACK TO THE GRID"})', 'el("a",{class:"back",href:gridHome(),text:"← BACK TO THE GRID"})')
 R('" · Issue 7 · "+readTime(b)', '" · Issue "+CUR+" · "+readTime(b)')
+R('" · Issue "+CUR+" · "+readTime(b)', '" · "+(meta().date ? meta().date+" · " : "")+"Issue "+CUR+" · "+readTime(b)')
 R('el("img",{src:IMG.cover,alt:"Issue 7 cover: Retail Mindset."})', 'el("img",{src:IMG[meta().cover],alt:meta().cover_alt})')
 # past issues
 R('{n:6,t:"Do you have what it takes to be early?",d:"Apr 24, 2026",img:"issue6",', '{n:6,t:"Do You Have What It Takes to Be Early?",d:"Apr 24, 2026",img:"i6_cover",path:"/issue-6",')
@@ -1128,7 +1129,7 @@ def _stable_grid(s):
 t = _stable_grid(t)
 import html as H, datetime as DT0
 SITE = "https://20blok.com"
-def page(route, title, desc, img, body_html, og_title=None, canonical=None):
+def page(route, title, desc, img, body_html, og_title=None, canonical=None, pub=None):
     p = t
     p = p.replace("<title>20 Blok — Culture, creativity, and the internet.</title>", "<title>"+H.escape(title)+"</title>", 1)
     p = re.sub(r'<meta name="description" content="[^"]*">', '<meta name="description" content="'+H.escape(desc)+'">', p, 1)
@@ -1138,6 +1139,8 @@ def page(route, title, desc, img, body_html, og_title=None, canonical=None):
     url = SITE + ("/" if route=="" else "/"+route)
     cu = url if canonical is None else SITE + "/" + canonical
     p = re.sub(r'<meta property="og:url" content="[^"]*">', '<meta property="og:url" content="'+url+'">\n<link rel="canonical" href="'+cu+'">', p, 1)
+    if pub:
+        p = p.replace('<link rel="canonical"', '<meta property="og:type" content="article">\n<meta property="article:published_time" content="'+pub+'T09:00:00-08:00">\n<meta property="article:author" content="Lenny Lesser">\n<meta name="author" content="Lenny Lesser">\n<link rel="canonical"', 1)
     p = p.replace('<main class="wrap" id="view" aria-live="polite"></main>', '<main class="wrap" id="view" aria-live="polite">'+body_html+'</main>', 1)
     d = os.path.join(out, route) if route else out
     os.makedirs(d, exist_ok=True)
@@ -1182,7 +1185,7 @@ def blok_page(route, b, n, date, canonical=None):
     img = paths.get(b.get("img") or "", BRAND) if b.get("img") else BRAND
     url = SITE+"/"+(canonical or route)
     return page(route, b["seo_title"], seo_desc(b), img,
-                '<article><p>'+H.escape(b["name"])+' · Issue '+str(n)+'</p><h1>'+H.escape(b["title"])+'</h1>'+full_text(b)+'</article>'+article_ld(b, url, n, date, img), canonical=canonical)
+                '<article><p>'+H.escape(b["name"])+' · Issue '+str(n)+' · <time datetime="'+date+'">'+DT0.date.fromisoformat(date).strftime("%b %-d, %Y")+'</time></p><h1>'+H.escape(b["title"])+'</h1>'+full_text(b)+'</article>'+article_ld(b, url, n, date, img), canonical=canonical, pub=date)
 for b in data:
     urls.append(blok_page(b["id"], b, ISSUE_NO, "2026-10-28"))
     old = os.path.join(out, b["slug"], "index.html")
