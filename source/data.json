@@ -199,18 +199,29 @@
   "name": "FIND YOUR EDGE",
   "emoji": "🗡️",
   "feature": false,
-  "title": "Open",
-  "dek": "Coming in Issue 8.",
+  "title": "On Masculinity",
+  "dek": "A short worth a minute of your time.",
   "media": "",
   "links": [],
   "body": [
    {
     "t": "p",
-    "text": "Nothing here yet."
+    "text": "[Lenny’s take goes here.]"
+   },
+   {
+    "t": "img",
+    "src": "fye_masc",
+    "cap": "Watch the Short on YouTube.",
+    "alt": "A woman speaking into a microphone about masculinity, with a streamer reacting below.",
+    "video": true,
+    "badge": "WATCH ON YOUTUBE",
+    "href": "https://www.youtube.com/shorts/QxNJLnAM0XQ"
    }
   ],
-  "img": "",
-  "tags": [],
+  "img": "fye_masc",
+  "tags": [
+   "Mindset"
+  ],
   "people": []
  },
  {
