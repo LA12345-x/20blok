@@ -586,7 +586,7 @@ footer .inner{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px
   </nav>
 </div></div></header>
 
-<main class="wrap" id="view" aria-live="polite"><h1>NEWSFEED</h1><p>Every NEWSFEED from every issue, newest first.</p><ul><li><a href="/issue-7/newsfeed">Issue 7: Should We Talk About Lindsay Clancy? (Prob Not)</a></li><li><a href="/issue-6/newsfeed">Issue 6: Germany’s Travel Rule That Wasn’t (Almost Was)</a></li></ul></main>
+<main class="wrap" id="view" aria-live="polite"><h1>NEWSFEED</h1><p>NEWSFEED started in Issue 6. Every one since, newest first.</p><ul><li><a href="/issue-7/newsfeed">Issue 7: Should We Talk About Lindsay Clancy? (Prob Not)</a></li><li><a href="/issue-6/newsfeed">Issue 6: Germany’s Travel Rule That Wasn’t (Almost Was)</a></li></ul></main>
 
 <footer class="foot"><div class="wrap"><div class="inner">
   <span>20 Blok · Culture, creativity, and the internet. · <a href="/contact">Contact</a> · <a href="/privacy">Privacy</a> · <span class="share rss-wrap"><button type="button" class="rss-btn" aria-haspopup="true" aria-expanded="false" onclick="rssToggle(event)">RSS</button><span class="sh-menu rss-menu" role="menu" hidden><span class="rss-note">Follow 20 Blok in a feed reader. New stories show up there automatically.</span><a class="sh-item" role="menuitem" href="https://feedly.com/i/subscription/feed%2Fhttps%3A%2F%2F20blok.com%2Ffeed.xml" target="_blank" rel="noopener">Follow in Feedly</a><a class="sh-item" role="menuitem" href="https://www.inoreader.com/?add_feed=https%3A%2F%2F20blok.com%2Ffeed.xml" target="_blank" rel="noopener">Follow in Inoreader</a><button type="button" class="sh-item" role="menuitem" onclick="rssCopy(this)">Copy feed link</button></span></span></span>
@@ -1497,7 +1497,7 @@ function sectionView(slug){
     el("section",{class:"sec-hero"}, pics.length ? el("div",{class:"sec-mosaic","aria-hidden":"true",style:"grid-template-columns:repeat("+pics.length+",1fr)"}, pics.map(p=>el("span",{style:"background-image:url('"+IMG[p.img]+"')"}))) : null,
       el("div",{class:"sec-copy"}, el("p",{class:"eyebrow",text:g.pieces.length+(g.pieces.length===1?" piece":" pieces")+" · "+(()=>{ const ns=g.pieces.map(p=>p.iss); const lo=Math.min(...ns), hi=Math.max(...ns); return lo===hi ? "Issue "+lo : "Issues "+lo+"–"+hi; })()}),
         el("h1",{}, el("span",{class:"sec-emoji",text:g.emoji}), " ", el("span",{class:"sec-name",text:g.name})),
-        el("p",{text:"Every "+g.name+" from every issue, newest first. Uprate the ones you want more of."}))),
+        el("p",{text:(()=>{ const first=Math.min(...g.pieces.map(p=>p.iss)); return first>1 ? g.name+" started in Issue "+first+". Every one since, newest first. Uprate the ones you want more of." : "Every "+g.name+" from every issue, newest first. Uprate the ones you want more of."; })()}))),
     grid];
 }
 const PL = {a:null, i:-1, au:null, bar:null};

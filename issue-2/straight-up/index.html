@@ -1502,7 +1502,7 @@ function sectionView(slug){
     el("section",{class:"sec-hero"}, pics.length ? el("div",{class:"sec-mosaic","aria-hidden":"true",style:"grid-template-columns:repeat("+pics.length+",1fr)"}, pics.map(p=>el("span",{style:"background-image:url('"+IMG[p.img]+"')"}))) : null,
       el("div",{class:"sec-copy"}, el("p",{class:"eyebrow",text:g.pieces.length+(g.pieces.length===1?" piece":" pieces")+" · "+(()=>{ const ns=g.pieces.map(p=>p.iss); const lo=Math.min(...ns), hi=Math.max(...ns); return lo===hi ? "Issue "+lo : "Issues "+lo+"–"+hi; })()}),
         el("h1",{}, el("span",{class:"sec-emoji",text:g.emoji}), " ", el("span",{class:"sec-name",text:g.name})),
-        el("p",{text:"Every "+g.name+" from every issue, newest first. Uprate the ones you want more of."}))),
+        el("p",{text:(()=>{ const first=Math.min(...g.pieces.map(p=>p.iss)); return first>1 ? g.name+" started in Issue "+first+". Every one since, newest first. Uprate the ones you want more of." : "Every "+g.name+" from every issue, newest first. Uprate the ones you want more of."; })()}))),
     grid];
 }
 const PL = {a:null, i:-1, au:null, bar:null};

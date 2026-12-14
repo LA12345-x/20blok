@@ -685,7 +685,7 @@ function sectionView(slug){
     el("section",{class:"sec-hero"}, pics.length ? el("div",{class:"sec-mosaic","aria-hidden":"true",style:"grid-template-columns:repeat("+pics.length+",1fr)"}, pics.map(p=>el("span",{style:"background-image:url('"+IMG[p.img]+"')"}))) : null,
       el("div",{class:"sec-copy"}, el("p",{class:"eyebrow",text:g.pieces.length+(g.pieces.length===1?" piece":" pieces")+" · "+(()=>{ const ns=g.pieces.map(p=>p.iss); const lo=Math.min(...ns), hi=Math.max(...ns); return lo===hi ? "Issue "+lo : "Issues "+lo+"–"+hi; })()}),
         el("h1",{}, el("span",{class:"sec-emoji",text:g.emoji}), " ", el("span",{class:"sec-name",text:g.name})),
-        el("p",{text:"Every "+g.name+" from every issue, newest first. Uprate the ones you want more of."}))),
+        el("p",{text:(()=>{ const first=Math.min(...g.pieces.map(p=>p.iss)); return first>1 ? g.name+" started in Issue "+first+". Every one since, newest first. Uprate the ones you want more of." : "Every "+g.name+" from every issue, newest first. Uprate the ones you want more of."; })()}))),
     grid];
 }
 '''
@@ -1232,7 +1232,7 @@ for sl in _order:
     hero = next((b for n, b in ps if b.get("img") in paths), None)
     lst = "".join('<li><a href="/%s">Issue %d: %s</a></li>' % (b["id"], n, H.escape(b["title"])) for n, b in ps)
     urls.append(page("blok/"+sl, "%s: every piece from every issue | 20 Blok" % nm, short("Every %s from 20 Blok, newest first: %s." % (nm, "; ".join(b["title"] for n, b in ps[:4]))), paths.get(hero["img"], BRAND) if hero else BRAND,
-                     "<h1>%s</h1><p>Every %s from every issue, newest first.</p><ul>%s</ul>" % (H.escape(nm), H.escape(nm), lst)))
+                     "<h1>%s</h1><p>%s</p><ul>%s</ul>" % (H.escape(nm), (("%s started in Issue %d. Every one since, newest first." % (H.escape(nm), min(n for n,_ in ps))) if min(n for n,_ in ps) > 1 else "Every %s from every issue, newest first." % H.escape(nm)), lst)))
 # album pages
 for sl, al in ALBUMS.items():
     au = "/media/albums/%s/" % sl
