@@ -958,7 +958,7 @@ function tileFor(b, r, all){
 
     el("h2",{}, el("a",{href:"/"+b.id,text:b.title})),
     el("div",{class:"tile-foot"}, el("span",{class:"read",text:"READ →"}), voteBox(b)),
-    b.feature ? el("span",{class:"feat-band",text:"FEATURE"}) : null);
+    b.feature ? el("span",{class:"feat-band",text:(typeof b.feature==="string"?b.feature:"FEATURE")}) : null);
 }
 function gridView(all){
   const list = all ? allRanked() : ranked();
@@ -1340,11 +1340,11 @@ function articleView(b){
   });
   if (b.media) body.splice(1,0, el("div",{class:"media"}, el("strong",{text:"IN THE ISSUE"}), el("span",{text:b.media}), el("a",{href:NEWSLETTER,target:"_blank",rel:"noopener",text:"Watch it on the newsletter →"})));
   b.links.forEach(l=>body.push(el("p",{}, el("a",{href:l.href,target:"_blank",rel:"noopener",text:l.label+" →"}))));
-  const label = b.editor ? "STRAIGHT UP · FROM THE EDITOR" : b.name+(b.feature?" · FEATURE":"");
+  const label = b.editor ? "STRAIGHT UP · FROM THE EDITOR" : b.name+(b.feature?" · "+(typeof b.feature==="string"?b.feature:"FEATURE"):"");
   return [el("article",{class:"article"},
     el("a",{class:"back",href:gridHome(),text:"← BACK TO THE GRID"}),
     el("div",{class:"art-head"},
-      el("span",{class:"art-label"}, b.editor ? label : b.name, (!b.editor && b.feature) ? el("span",{class:"feat-chip",text:"FEATURE"}) : null),
+      el("span",{class:"art-label"}, b.editor ? label : b.name, (!b.editor && b.feature) ? el("span",{class:"feat-chip",text:(typeof b.feature==="string"?b.feature:"FEATURE")}) : null),
       el("h1",{text:b.title}),
       el("div",{class:"byline"}, el("p",{}, "By ", el("b",{text:"Lenny Lesser"}), " · "+(meta().date ? meta().date+" · " : "")+"Issue "+CUR+" · "+readTime(b)+" min read", shareBar(b,false)), voteBox(b))),
     b.editor ? el("figure",{class:"art-hero"}, el("img",{src:IMG[meta().cover],alt:meta().cover_alt})) : null,
@@ -1367,7 +1367,7 @@ function upNext(idx){
     el("h2",{id:"un-head",text:"Up next"}),
     el("div",{class:"un-row"}, items.map(n=>{ const im=n.img&&IMG[n.img];
       return el("a",{class:"un-card"+(im?" has-img":""),href:"/"+n.id,style: im?"background-image:url('"+im+"')":null},
-        el("div",{class:"un-head"}, el("span",{class:"un-rank",text:rankOf[n.id]}), el("span",{class:"un-label",text:n.name})), el("b",{text:n.title}), n.feature ? el("span",{class:"un-feat",text:"FEATURE"}) : null); })));
+        el("div",{class:"un-head"}, el("span",{class:"un-rank",text:rankOf[n.id]}), el("span",{class:"un-label",text:n.name})), el("b",{text:n.title}), n.feature ? el("span",{class:"un-feat",text:(typeof n.feature==="string"?n.feature:"FEATURE")}) : null); })));
 }
 function notesView(){
   const R=[["🖍️ From the Editor","🎙️ STRAIGHT UP"],["🧿 Best Thing I Saw","👁️ MUST-SEE"],["📰 News Corner","📰 NEWSFEED"],["🔗 Crypto Dispatch","🔗 CHAIN REACTION"],["🍿 Movie Clips","🍿 NOW PLAYING"],["🏀 Sports Moment","🏀 SPORTS TALK"],["💭 Mindset Minute","🗡️ FIND YOUR EDGE"],["🫠 Funny Moment","🤣 LOLZ"]];
@@ -1478,7 +1478,7 @@ function stripCard(p){
   const img = p.img && IMG[p.img];
   return el("a",{class:"scard",href:"/"+p.id},
     el("span",{class:"sc-img"+(img?"":" sc-noimg"), style: img ? "background-image:url('"+img+"')" : null}, img ? null : el("span",{text:p.emoji||"✦"})),
-    el("span",{class:"sc-body"}, el("span",{class:"sc-iss",text:"ISSUE "+p.iss+(p.feature?" · FEATURE":"")}), el("b",{text:p.title}),
+    el("span",{class:"sc-body"}, el("span",{class:"sc-iss",text:"ISSUE "+p.iss+(p.feature?" · "+(typeof p.feature==="string"?p.feature:"FEATURE"):"")}), el("b",{text:p.title}),
       el("span",{class:"sc-votes",text:"▲ "+(tallies[p.id]||0)})));
 }
 function blokIndexView(){
