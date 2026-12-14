@@ -82,7 +82,13 @@ main{padding-block:20px 64px}
 .masthead .tag{font-family:var(--display);font-weight:800;font-size:18px;letter-spacing:0;text-transform:none;color:var(--fg-soft)}
 .cover{margin:0;border-radius:18px;overflow:hidden;box-shadow:0 10px 0 #000,0 30px 60px rgba(0,0,0,.6);max-width:100%}
 .cover img{display:block;width:100%;height:auto}
-.cover a{background:#000}
+.cover a{background:#000;position:relative}
+.cv-frame{position:absolute;inset:clamp(8px,1.4vw,16px);border:1.5px solid rgba(255,250,240,.92);border-radius:clamp(8px,1vw,12px);pointer-events:none;box-shadow:0 0 0 1px rgba(0,0,0,.25),inset 0 0 0 1px rgba(0,0,0,.18)}
+.cv-plate{position:absolute;top:-1px;left:clamp(14px,2.4vw,30px);transform:translateY(-50%);background:#0B0B0C;color:#fff;font-family:var(--display);font-weight:900;font-size:clamp(15px,2.6vw,34px);line-height:1;letter-spacing:-.5px;padding:.22em .45em .26em;border-radius:6px;box-shadow:0 0 0 1.5px rgba(255,250,240,.92)}
+.cv-plate b{color:var(--red)}
+.cv-stamp{position:absolute;top:clamp(8px,1.4vw,16px);right:clamp(10px,1.6vw,18px);display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-family:var(--sans);font-weight:800;font-size:clamp(8px,1vw,12px);letter-spacing:.16em;color:#0B0B0C;text-shadow:0 1px 0 rgba(255,250,240,.6)}
+.cv-stamp b{background:#0B0B0C;color:#fff;padding:.35em .6em;border-radius:4px;letter-spacing:.14em}
+.cv-foot{position:absolute;bottom:-1px;left:50%;transform:translate(-50%,50%);background:#0B0B0C;color:rgba(255,250,240,.92);font-family:var(--sans);font-weight:800;font-size:clamp(7px,.9vw,11px);letter-spacing:.24em;padding:.45em 1em;border-radius:999px;box-shadow:0 0 0 1.5px rgba(255,250,240,.92);white-space:nowrap}
 @media (min-width:700px){.cover.tall a{height:min(60vh,560px)}.cover.tall img{height:100%;object-fit:contain}}
 @media (max-width:699px){.cover.tall a{height:min(30vh,236px)}.cover.tall img{height:100%;object-fit:contain}}
 .coverlines{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
@@ -160,7 +166,7 @@ main{padding-block:20px 64px}
 .byline{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
 .byline p{margin:0;font-size:13px;font-weight:600;letter-spacing:.5px;color:var(--muted)}
 .byline b{color:var(--fg)}
-.art-hero{margin:0 0 28px;border-radius:14px;overflow:hidden}
+.art-hero{margin:0 0 28px;border-radius:14px;overflow:hidden;position:relative}
 .art-hero img{display:block;width:100%;height:auto}
 .prose{display:flex;flex-direction:column;gap:18px;font-family:var(--serif);font-size:19px;line-height:1.7;color:#ECECEF;max-width:68ch}
 .prose p{margin:0}
@@ -965,7 +971,7 @@ function gridView(all){
     el("section",{class:"howto","aria-label":"How 20 Blok works"}, el("b",{text:"New stories every week. You pick the winners."}),
       el("ol",{}, el("li",{}, el("span",{text:"1"}),"Read the bloks"), el("li",{}, el("span",{text:"2"}),"Uprate your favorites"), el("li",{}, el("span",{text:"3"}),"The top blok takes the #1 spot"))),
     el("div",{class:"masthead"}, el("p",{text:"Issue "+CUR+" · "+meta().month+" · Edited by Lenny Lesser"}), el("p",{class:"tag",text:meta().title})),
-    el("figure",{class:"cover"}, el("a",{href:"/issue-"+CUR+"/straight-up","aria-label":"Read "+meta().title+", the editor’s letter",style:"display:block"}, el("img",{src:IMG[meta().cover],alt:meta().cover_alt,onload:e=>{ const i=e.target; if (i.naturalWidth/i.naturalHeight<1.5) i.closest(".cover").classList.add("tall"); }}))),
+    el("figure",{class:"cover"}, el("a",{href:"/issue-"+CUR+"/straight-up","aria-label":"Read "+meta().title+", the editor’s letter",style:"display:block"}, el("img",{src:IMG[meta().cover],alt:meta().cover_alt,onload:e=>{ const i=e.target; if (i.naturalWidth/i.naturalHeight<1.5) i.closest(".cover").classList.add("tall"); }}), meta().frame ? el("span",{class:"cv-frame","aria-hidden":"true"}, el("span",{class:"cv-plate"}, el("b",{text:"20"})," BLOK"), el("span",{class:"cv-stamp"}, el("b",{text:"ISSUE "+String(CUR).padStart(2,"0")}), el("span",{text:meta().month.toUpperCase()})), el("span",{class:"cv-foot",text:"CULTURE · CREATIVITY · THE INTERNET"})) : null)),
     el("ul",{class:"coverlines","aria-label":"Cover stories"}, (ARCHIVE[CUR]?ARCHIVE[CUR].coverlines:COVERLINES.map(x=>"issue-"+ISSUE+"/"+x)).map(id=> el("li",{}, el("a",{href:"/"+id}, el("span",{text:byId[id].name}), el("b",{text:ARCHIVE[CUR]?ARCHIVE[CUR].covertext[id]:COVERTEXT[idParts(id)[1]]}))))),
     CUR===ISSUE ? el("a",{class:"past-tease",href:"/past-issues"}, el("span",{class:"pt-thumbs","aria-hidden":"true"}, PAST.filter(p=>!p.here).slice(0,3).map(p=>el("img",{src:IMG[p.img],alt:"",loading:"lazy"}))), el("span",{class:"pt-copy"}, el("b",{text:"Looking for past issues?"}), " Browse every issue →")) : null,
     el("div",{class:"section-head"}, el("h2",{text:"The Grid"}),
@@ -1341,7 +1347,7 @@ function articleView(b){
       el("span",{class:"art-label"}, b.editor ? label : b.name, (!b.editor && b.feature) ? el("span",{class:"feat-chip",text:(typeof b.feature==="string"?b.feature:"FEATURE")}) : null),
       el("h1",{text:b.title}),
       el("div",{class:"byline"}, el("p",{}, "By ", el("b",{text:"Lenny Lesser"}), " · "+(meta().date ? meta().date+" · " : "")+"Issue "+CUR+" · "+readTime(b)+" min read", shareBar(b,false)), voteBox(b))),
-    b.editor ? el("figure",{class:"art-hero"}, el("img",{src:IMG[meta().cover],alt:meta().cover_alt})) : null,
+    b.editor ? el("figure",{class:"art-hero"}, el("img",{src:IMG[meta().cover],alt:meta().cover_alt}), meta().frame ? el("span",{class:"cv-frame","aria-hidden":"true"}, el("span",{class:"cv-plate"}, el("b",{text:"20"})," BLOK"), el("span",{class:"cv-stamp"}, el("b",{text:"ISSUE "+String(CUR).padStart(2,"0")}), el("span",{text:meta().month.toUpperCase()})), el("span",{class:"cv-foot",text:"CULTURE · CREATIVITY · THE INTERNET"})) : null) : null,
     el("div",{class:"prose"}, body),
     shareBar(b,true),
     commentsSection(b),
