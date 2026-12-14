@@ -118,18 +118,26 @@
   "name": "WORD MEME",
   "emoji": "🗿",
   "feature": false,
-  "title": "Open",
-  "dek": "Coming in Issue 8.",
+  "title": "Wokey Chud",
+  "dek": "The word meme breakdown.",
   "media": "",
   "links": [],
   "body": [
    {
     "t": "p",
-    "text": "Nothing here yet."
+    "text": "[Lenny's word meme breakdown goes here: what a wokey chud is, where it came from, why it sticks.]"
+   },
+   {
+    "t": "img",
+    "src": "wokey_chud",
+    "cap": "Wokey Chud.",
+    "alt": "A man in black glasses and a red T-shirt reading wokey chud screams at the camera as torn American flags fly around him."
    }
   ],
-  "img": "",
-  "tags": [],
+  "img": "wokey_chud",
+  "tags": [
+   "Word Meme"
+  ],
   "people": []
  },
  {
@@ -179,19 +187,27 @@
   "id": "behind-the-reel",
   "name": "BEHIND THE REEL",
   "emoji": "🎞️",
-  "feature": false,
-  "title": "Open",
-  "dek": "Coming in Issue 8.",
+  "feature": "WORLD PREMIERE",
+  "title": "Wokey Chud",
+  "dek": "The reel.",
   "media": "",
   "links": [],
   "body": [
    {
     "t": "p",
-    "text": "Nothing here yet."
+    "text": "[The Wokey Chud reel goes here.]"
+   },
+   {
+    "t": "img",
+    "src": "wokey_chud",
+    "cap": "Wokey Chud.",
+    "alt": "A man in black glasses and a red T-shirt reading wokey chud screams at the camera as torn American flags fly around him."
    }
   ],
-  "img": "",
-  "tags": [],
+  "img": "wokey_chud",
+  "tags": [
+   "Video"
+  ],
   "people": []
  },
  {

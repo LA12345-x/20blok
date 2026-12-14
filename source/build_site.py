@@ -659,7 +659,7 @@ function stripCard(p){
   const img = p.img && IMG[p.img];
   return el("a",{class:"scard",href:"/"+p.id},
     el("span",{class:"sc-img"+(img?"":" sc-noimg"), style: img ? "background-image:url('"+img+"')" : null}, img ? null : el("span",{text:p.emoji||"✦"})),
-    el("span",{class:"sc-body"}, el("span",{class:"sc-iss",text:"ISSUE "+p.iss+(p.feature?" · FEATURE":"")}), el("b",{text:p.title}),
+    el("span",{class:"sc-body"}, el("span",{class:"sc-iss",text:"ISSUE "+p.iss+(p.feature?" · "+(typeof p.feature==="string"?p.feature:"FEATURE"):"")}), el("b",{text:p.title}),
       el("span",{class:"sc-votes",text:"▲ "+(tallies[p.id]||0)})));
 }
 function blokIndexView(){
