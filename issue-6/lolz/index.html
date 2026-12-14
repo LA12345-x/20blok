@@ -80,6 +80,7 @@ main{padding-block:20px 64px}
 .masthead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 24px;padding-block:6px 14px;border-bottom:3px double var(--line);margin-bottom:20px}
 .masthead p{margin:0;font-size:12px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--muted)}
 .masthead .tag{font-family:var(--display);font-weight:800;font-size:18px;letter-spacing:0;text-transform:none;color:var(--fg-soft)}
+.masthead .tag .tag-dek{display:block;margin-top:4px;font-family:var(--sans);font-weight:800;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--red)}
 .cover{margin:0;border-radius:18px;overflow:hidden;box-shadow:0 10px 0 #000,0 30px 60px rgba(0,0,0,.6);max-width:100%}
 .cover img{display:block;width:100%;height:auto}
 .cover a{background:#000;position:relative}
@@ -969,7 +970,7 @@ function gridView(all){
   return [
     el("section",{class:"howto","aria-label":"How 20 Blok works"}, el("b",{text:"New stories every week. You pick the winners."}),
       el("ol",{}, el("li",{}, el("span",{text:"1"}),"Read the bloks"), el("li",{}, el("span",{text:"2"}),"Uprate your favorites"), el("li",{}, el("span",{text:"3"}),"The top blok takes the #1 spot"))),
-    el("div",{class:"masthead"}, el("p",{text:"Issue "+CUR+" · "+meta().month+" · Edited by Lenny Lesser"}), el("p",{class:"tag",text:meta().title})),
+    el("div",{class:"masthead"}, el("p",{text:"Issue "+CUR+" · "+meta().month+" · Edited by Lenny Lesser"}), el("p",{class:"tag"}, meta().title, meta().dek ? el("span",{class:"tag-dek",text:meta().dek}) : null)),
     el("figure",{class:"cover"}, el("a",{href:"/issue-"+CUR+"/straight-up","aria-label":"Read "+meta().title+", the editor’s letter",style:"display:block"}, el("img",{src:IMG[meta().cover],alt:meta().cover_alt,onload:e=>{ const i=e.target; if (i.naturalWidth/i.naturalHeight<1.5) i.closest(".cover").classList.add("tall"); }}), meta().frame ? el("span",{class:"cv-frame","aria-hidden":"true"}, el("span",{class:"cv-plate"}, el("b",{text:"20"})," BLOK"), el("span",{class:"cv-stamp"}, el("b",{text:"ISSUE "+String(CUR).padStart(2,"0")}), el("span",{text:meta().month.toUpperCase()})), el("span",{class:"cv-foot",text:"CULTURE · CREATIVITY · THE INTERNET"})) : null)),
     el("ul",{class:"coverlines","aria-label":"Cover stories"}, (ARCHIVE[CUR]?ARCHIVE[CUR].coverlines:COVERLINES.map(x=>"issue-"+ISSUE+"/"+x)).map(id=> el("li",{}, el("a",{href:"/"+id}, el("span",{text:byId[id].name}), el("b",{text:ARCHIVE[CUR]?ARCHIVE[CUR].covertext[id]:COVERTEXT[idParts(id)[1]]}))))),
     CUR===ISSUE ? el("a",{class:"past-tease",href:"/past-issues"}, el("span",{class:"pt-thumbs","aria-hidden":"true"}, PAST.filter(p=>!p.here).slice(0,3).map(p=>el("img",{src:IMG[p.img],alt:"",loading:"lazy"}))), el("span",{class:"pt-copy"}, el("b",{text:"Looking for past issues?"}), " Browse every issue →")) : null,
