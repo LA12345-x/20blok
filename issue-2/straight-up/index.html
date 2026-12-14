@@ -83,6 +83,7 @@ main{padding-block:20px 64px}
 .masthead .tag .tag-dek{display:block;margin-top:4px;font-family:var(--sans);font-weight:800;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--red)}
 .art-blok{color:inherit;text-decoration:none}
 .art-blok:hover,.art-blok:focus-visible{text-decoration:underline;text-underline-offset:3px}
+.tile.glass h2{align-self:flex-start;padding:.32em .5em .38em;margin-left:-.2em;border-radius:12px;background:rgba(12,12,14,.42);-webkit-backdrop-filter:blur(10px) saturate(1.2);backdrop-filter:blur(10px) saturate(1.2);border:1px solid rgba(255,255,255,.16);box-shadow:0 6px 18px rgba(0,0,0,.3);text-shadow:none}
 .cover{margin:0;border-radius:18px;overflow:hidden;box-shadow:0 10px 0 #000,0 30px 60px rgba(0,0,0,.6);max-width:100%}
 .cover img{display:block;width:100%;height:auto}
 .cover a{background:#000;position:relative}
@@ -953,9 +954,11 @@ function para(text, lead, links){
 function readTime(b){ const w = b.body.reduce((n,x)=>n+((x.text||"")+(x.items||[]).join(" ")).split(/\s+/).length,0); return Math.max(1,Math.round(w/230)); }
 
 /* ---------- views ---------- */
+let _recur=null;
+function recurImgs(){ if(_recur) return _recur; const c={}; const add=x=>{ if(x&&x.img) c[x.img]=(c[x.img]||0)+1; }; CURRENT.forEach(add); Object.values(ARCHIVE).forEach(a=>a.bloks.forEach(add)); _recur=new Set(Object.keys(c).filter(k=>c[k]>=3)); return _recur; }
 function tileFor(b, r, all){
   const img = b.img && IMG[b.img];
-  return el("li",{class:"tile"+(r===0?" top":"")+(img?" has-img":"")+(b.feature?" is-feat":""), style: img ? "background-image:url('"+img+"')" : null,
+  return el("li",{class:"tile"+(r===0?" top":"")+(img?" has-img":"")+(b.feature?" is-feat":"")+(b.img&&recurImgs().has(b.img)?" glass":""), style: img ? "background-image:url('"+img+"')" : null,
       onclick: e => { if (!e.target.closest("button,a")) go(b.id); }},
     el("div",{class:"tile-head"}, (r===0 && (tallies[b.id]||0)>0 ? el("span",{class:"rank rank-top",title:"Top pick: most uprated","aria-label":"Number 1, top pick"}, el("span",{class:"rt-num",text:"01"}), el("span",{class:"rt-tag",text:"TOP PICK"})) : el("span",{class:"rank",text:String(r+1).padStart(2,"0")})), el("span",{class:"label",text:(all?"ISSUE "+idParts(b.id)[0]+" · ":"")+b.name})),
 
