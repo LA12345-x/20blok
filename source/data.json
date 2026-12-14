@@ -73,7 +73,7 @@
  },
  {
   "id": "newsfeed",
-  "name": "NEWS DASH",
+  "name": "NEWSWIRE",
   "emoji": "📰",
   "feature": false,
   "title": "A Jury Rebukes Kristin Knouse",
@@ -248,19 +248,32 @@
   "name": "UNDERGROUND",
   "emoji": "🚇",
   "feature": false,
-  "title": "Open",
-  "dek": "Coming in Issue 8.",
+  "title": "NLE Choppa on L.A. Leakers",
+  "dek": "Freestyle #127 at Power 106.",
   "media": "",
   "links": [],
   "body": [
    {
     "t": "p",
-    "text": "Nothing here yet."
+    "text": "[Draft. Lenny's angle to add.]"
+   },
+   {
+    "t": "img",
+    "src": "bs_nle",
+    "cap": "NLE Choppa with the L.A. Leakers at Power 106, Freestyle #127. Watch on YouTube.",
+    "alt": "NLE Choppa standing between the two L.A. Leakers hosts in front of a Power 106 FM backdrop.",
+    "video": true,
+    "badge": "WATCH ON YOUTUBE",
+    "href": "https://www.youtube.com/watch?v=i5O0xbJ3qSY"
    }
   ],
-  "img": "",
-  "tags": [],
-  "people": []
+  "img": "bs_nle",
+  "tags": [
+   "Music"
+  ],
+  "people": [
+   "NLE Choppa"
+  ]
  },
  {
   "id": "dezign-ur-ritual",
@@ -519,31 +532,31 @@
   "name": "BASED",
   "emoji": "🧨",
   "feature": false,
-  "title": "NLE Choppa on L.A. Leakers",
-  "dek": "Freestyle #127 at Power 106.",
+  "title": "Clavicular",
+  "dek": "The internet's most mogged-about streamer.",
   "media": "",
   "links": [],
   "body": [
    {
     "t": "p",
-    "text": "[Draft. Lenny's angle to add.]"
+    "text": "[Lenny's take goes here. Placeholder video for now; swap in the original footage when found.]"
    },
    {
     "t": "img",
-    "src": "bs_nle",
-    "cap": "NLE Choppa with the L.A. Leakers at Power 106, Freestyle #127. Watch on YouTube.",
-    "alt": "NLE Choppa standing between the two L.A. Leakers hosts in front of a Power 106 FM backdrop.",
+    "src": "bs_clav",
+    "cap": "Clavicular. Watch on YouTube.",
+    "alt": "Video thumbnail about Clavicular.",
     "video": true,
     "badge": "WATCH ON YOUTUBE",
-    "href": "https://www.youtube.com/watch?v=i5O0xbJ3qSY"
+    "href": "https://www.youtube.com/watch?v=-TcjIHj4A3U&t=239s"
    }
   ],
-  "img": "bs_nle",
+  "img": "bs_clav",
   "tags": [
-   "Music"
+   "Internet Culture"
   ],
   "people": [
-   "NLE Choppa"
+   "Clavicular"
   ]
  }
 ]
