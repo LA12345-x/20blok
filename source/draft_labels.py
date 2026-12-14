@@ -4,7 +4,7 @@ Run after build_site.py:  python3 source/build_site.py . && python3 source/draft
 Delete this file when Issue 8 ships (the real rollover replaces it)."""
 import os, sys
 root = sys.argv[1] if len(sys.argv) > 1 else "."
-SUBS = [('title:"Retail Mindset", month:"October 2026"', 'title:"Different Day or Same Shit? You Decide.", month:"December 2026"'),
+SUBS = [('title:"Retail Mindset", month:"October 2026"', 'title:"Different Day or Same Shit: You Decide", month:"December 2026"'),
         ('cover:"cover", cover_alt:"Issue 7 cover: Retail Mindset. Shoppers push carts down aisles stocked with headlines, charts and opinions. Are your opinions actually yours?"', 'frame:true, cover:"cover8", cover_alt:"Issue 8 cover: a man sits on a stone OR between giant letters reading DIFFERENT DAY and SAME SH!T, a YOU DECIDE sign and a 2026 to 2027 calendar at his feet."'),
         ('const COVERTEXT = {"chain-reaction":"The Bitcoin Crowd Lost the Plot","newsfeed":"Should We Talk About Lindsay Clancy?","must-see":"Maeve Halligan Swims Upstream","now-playing":"Prada 2 and the Hidden Cost"};', 'const COVERTEXT = {};')]
 n = 0
