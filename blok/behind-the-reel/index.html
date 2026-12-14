@@ -77,8 +77,9 @@ main{padding-block:20px 64px}
 .masthead p{margin:0;font-size:12px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--muted)}
 .masthead .tag{font-family:var(--display);font-weight:800;font-size:18px;letter-spacing:0;text-transform:none;color:var(--fg-soft)}
 .masthead .tag .tag-dek{display:block;margin-top:4px;font-family:var(--sans);font-weight:800;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--red)}
-.art-blok{color:inherit;text-decoration:none;border-bottom:1px solid transparent;transition:border-color .15s}
-.art-blok:hover,.art-blok:focus-visible{border-bottom-color:currentColor}
+.art-blok{color:inherit;text-decoration:none;display:inline-flex;align-items:center;gap:.5em}
+.art-blok::after{content:"See all \2192";font-size:.86em;letter-spacing:.12em;color:var(--muted);border:1px solid var(--line,#2a2a2e);border-radius:999px;padding:.25em .7em;transition:color .15s,border-color .15s}
+.art-blok:hover::after,.art-blok:focus-visible::after{color:var(--fg);border-color:var(--red)}
 .cover{margin:0;border-radius:18px;overflow:hidden;box-shadow:0 10px 0 #000,0 30px 60px rgba(0,0,0,.6);max-width:100%}
 .cover img{display:block;width:100%;height:auto}
 .cover a{background:#000;position:relative}
