@@ -249,14 +249,18 @@
   "emoji": "🚇",
   "feature": false,
   "title": "Open",
-  "dek": "",
+  "dek": "Coming in Issue 8.",
   "media": "",
   "links": [],
-  "body": [],
+  "body": [
+   {
+    "t": "p",
+    "text": "Nothing here yet."
+   }
+  ],
   "tags": [],
   "people": [],
-  "img": "",
-  "editor": true
+  "img": ""
  },
  {
   "id": "dezign-ur-ritual",
