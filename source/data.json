@@ -245,18 +245,29 @@
   "name": "STYLE SCENE",
   "emoji": "🧥",
   "feature": false,
-  "title": "Open",
-  "dek": "Coming in Issue 8.",
+  "title": "The Gentleman's Hour",
+  "dek": "A short worth a minute of your time.",
   "media": "",
   "links": [],
   "body": [
    {
     "t": "p",
-    "text": "Nothing here yet."
+    "text": "[Lenny's take goes here.]"
+   },
+   {
+    "t": "img",
+    "src": "ss_gent",
+    "cap": "Watch on YouTube.",
+    "alt": "A silver-haired man in a burgundy velvet smoking jacket and bow tie talks at a table set with tea and cheese in a wood-paneled club room.",
+    "video": true,
+    "badge": "WATCH ON YOUTUBE",
+    "href": "https://youtube.com/shorts/L0J8OW9Baic"
    }
   ],
-  "img": "",
-  "tags": [],
+  "img": "ss_gent",
+  "tags": [
+   "Style"
+  ],
   "people": []
  },
  {
