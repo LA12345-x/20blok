@@ -45,10 +45,8 @@ header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background
 .logo b{color:var(--red)}
 .brand:hover,.brand:active{color:var(--fg)}
 .issue-tag{font-family:var(--display);font-weight:700;font-size:clamp(15px,1.7vw,18px);color:var(--fg-soft)}
-.howto{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin:4px 0 22px;padding:14px 18px;border-radius:14px;background:var(--panel);border:1px solid var(--line)}
-.howto b{font-family:var(--display);font-weight:900;font-size:clamp(18px,2.2vw,22px)}
-.howto ol{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0;padding:0;list-style:none;font-size:14px;color:var(--fg-soft)}
-.howto li span{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;margin-right:6px;border-radius:50%;background:var(--red-deep);color:var(--fg);font-weight:800;font-size:12px}
+.tg-short{display:none}@media (max-width:480px){.tg-full{display:none}.tg-short{display:inline}}
+@media (max-width:359px){.issue-tag .tg-short{font-size:11px}}
 nav.main{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
 .seg{display:flex;gap:2px;padding:3px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
 .seg a,.navlink{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;text-decoration:none;font-weight:700;font-size:12px;letter-spacing:1.5px;color:var(--muted)}
@@ -86,6 +84,9 @@ main{padding-block:20px 64px}
 .tile.glass h2{align-self:flex-start;position:relative;isolation:isolate;padding:.32em .7em .38em;margin-left:-.45em;text-shadow:0 1px 10px rgba(0,0,0,.55)}
 .tile.glass h2::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));-webkit-backdrop-filter:blur(3px) brightness(.88);backdrop-filter:blur(3px) brightness(.88);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 0 0 1px rgba(255,255,255,.07);-webkit-mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}
 .cover{margin:0;border-radius:18px;overflow:hidden;box-shadow:0 10px 0 #000,0 30px 60px rgba(0,0,0,.6);max-width:100%}
+.masthead.home{border-bottom:0;margin-bottom:0;padding-block:0 12px}
+.masthead.home .tag{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (max-width:699px){.masthead.home p:first-child{font-size:11px;letter-spacing:.06em;white-space:nowrap}.cover.home{margin-inline:calc(50% - 50vw);border-radius:0;box-shadow:none;max-width:none}}
 .cover img{display:block;width:100%;height:auto}
 .cover a{background:#000;position:relative}
 .cv-frame{position:absolute;inset:clamp(8px,1.4vw,16px);border:1.5px solid rgba(255,250,240,.92);border-radius:clamp(8px,1vw,12px);pointer-events:none;box-shadow:0 0 0 1px rgba(0,0,0,.25),inset 0 0 0 1px rgba(0,0,0,.18)}
@@ -583,9 +584,9 @@ footer .inner{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px
 
 
 <header class="top"><div class="wrap"><div class="bar">
-  <a class="brand" href="/" aria-label="20 Blok, current issue"><span class="logo"><b>20</b> BLOK</span><span class="issue-tag">Culture, creativity, and the internet.</span></a>
+  <a class="brand" href="/" aria-label="20 Blok, current issue"><span class="logo"><b>20</b> BLOK</span><span class="issue-tag"><span class="tg-full">Culture, creativity, and the internet.</span><span class="tg-short" aria-hidden="true">Culture, creativity, internet.</span></span></a>
   <nav class="main" aria-label="Main">
-    <div class="seg"><span class="seg-thumb" aria-hidden="true"></span><a href="/" data-route="this-week">THIS WEEK</a><a href="/all-time" data-route="all-time">ALL-TIME</a></div>
+    <div class="seg"><span class="seg-thumb" aria-hidden="true"></span><a href="/" data-route="this-week">LATEST</a><a href="/all-time" data-route="all-time">ALL-TIME</a></div>
     <a class="navlink" href="/past-issues" data-route="past-issues">PAST ISSUES</a>
     <a class="navlink nav-search" href="/search" data-route="search" aria-label="Search 20 Blok" title="Search (press /)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4.3-4.3"/></svg></a>
     <a class="sub" href="https://lennylesser.beehiiv.com" target="_blank" rel="noopener" onclick="goSubscribe(event)">SUBSCRIBE</a>
@@ -983,10 +984,8 @@ function gridView(all){
       list.length>ALL_N ? el("div",{class:"more-wrap"}, el("button",{type:"button",class:"sb-btn more-btn",onclick:()=>{ ALL_N+=20; render(false); }},"Show more")) : null];
   const byId = Object.fromEntries(BLOKS.map(b=>[b.id,b]));
   return [
-    el("section",{class:"howto","aria-label":"How 20 Blok works"}, el("b",{text:"New stories every week. You pick the winners."}),
-      el("ol",{}, el("li",{}, el("span",{text:"1"}),"Read the bloks"), el("li",{}, el("span",{text:"2"}),"Uprate your favorites"), el("li",{}, el("span",{text:"3"}),"The top blok takes the #1 spot"))),
-    el("div",{class:"masthead"}, el("p",{text:"Issue "+CUR+" · "+meta().month+" · Edited by Lenny Lesser"}), el("p",{class:"tag"}, meta().title, meta().dek ? el("span",{class:"tag-dek",text:meta().dek}) : null)),
-    el("figure",{class:"cover"}, el("a",{href:"/issue-"+CUR+"/straight-up","aria-label":"Read "+meta().title+", the editor’s letter",style:"display:block"}, el("img",{src:IMG[meta().cover],alt:meta().cover_alt,onload:e=>{ const i=e.target; if (i.naturalWidth/i.naturalHeight<1.5) i.closest(".cover").classList.add("tall"); }}), meta().frame ? el("span",{class:"cv-frame","aria-hidden":"true"}, el("span",{class:"cv-plate"}, el("b",{text:"20"})," BLOK"), el("span",{class:"cv-stamp"}, el("b",{text:"ISSUE "+String(CUR).padStart(2,"0")}), el("span",{text:meta().month.toUpperCase()}))) : null)),
+    el("div",{class:"masthead"+(CUR===ISSUE?" home":"")}, el("p",{text:"Issue "+CUR+" · "+meta().month+" · Edited by Lenny Lesser"}), el("p",{class:"tag"}, meta().title, meta().dek ? el("span",{class:"tag-dek",text:meta().dek}) : null)),
+    el("figure",{class:"cover"+(CUR===ISSUE?" home":"")}, el("a",{href:"/issue-"+CUR+"/straight-up","aria-label":"Read "+meta().title+", the editor’s letter",style:"display:block"}, el("img",{src:IMG[meta().cover],alt:meta().cover_alt,onload:e=>{ const i=e.target; if (i.naturalWidth/i.naturalHeight<1.5) i.closest(".cover").classList.add("tall"); }}), meta().frame ? el("span",{class:"cv-frame","aria-hidden":"true"}, el("span",{class:"cv-plate"}, el("b",{text:"20"})," BLOK"), el("span",{class:"cv-stamp"}, el("b",{text:"ISSUE "+String(CUR).padStart(2,"0")}), el("span",{text:meta().month.toUpperCase()}))) : null)),
     el("ul",{class:"coverlines","aria-label":"Cover stories"}, (ARCHIVE[CUR]?ARCHIVE[CUR].coverlines:COVERLINES.map(x=>"issue-"+ISSUE+"/"+x)).map(id=> el("li",{}, el("a",{href:"/"+id}, el("span",{text:byId[id].name}), el("b",{text:ARCHIVE[CUR]?ARCHIVE[CUR].covertext[id]:COVERTEXT[idParts(id)[1]]}))))),
     CUR===ISSUE ? el("a",{class:"past-tease",href:"/past-issues"}, el("span",{class:"pt-thumbs","aria-hidden":"true"}, PAST.filter(p=>!p.here).slice(0,3).map(p=>el("img",{src:IMG[p.img],alt:"",loading:"lazy"}))), el("span",{class:"pt-copy"}, el("b",{text:"Looking for past issues?"}), " Browse every issue →")) : null,
     el("div",{class:"section-head"}, el("h2",{text:"The Grid"}),
@@ -1751,7 +1750,7 @@ function render(keepFocus){
   else if (commentsUnsub){ commentsUnsub(); commentsUnsub=null; commentsFor=null; }
 }
 window.addEventListener("hashchange", ()=>{ const h=(location.hash||"").replace(/^#/,""); if (h && isAuthHash(h)) return; if (h) history.replaceState({}, "", "/"+(h==="this-week"?"":h)); render(false); });
-// Already on the home grid: the logo (or THIS WEEK) glides back to the top instead of doing nothing.
+// Already on the home grid: the logo (or LATEST) glides back to the top instead of doing nothing.
 document.addEventListener("click", e=>{
   const a=e.target.closest && e.target.closest('a[href="/"]');
   if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;

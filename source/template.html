@@ -27,10 +27,8 @@ header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background
 .logo b{color:var(--red)}
 .brand:hover,.brand:active{color:var(--fg)}
 .issue-tag{font-family:var(--display);font-weight:700;font-size:clamp(15px,1.7vw,18px);color:var(--fg-soft)}
-.howto{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin:4px 0 22px;padding:14px 18px;border-radius:14px;background:var(--panel);border:1px solid var(--line)}
-.howto b{font-family:var(--display);font-weight:900;font-size:clamp(18px,2.2vw,22px)}
-.howto ol{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0;padding:0;list-style:none;font-size:14px;color:var(--fg-soft)}
-.howto li span{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;margin-right:6px;border-radius:50%;background:var(--red-deep);color:var(--fg);font-weight:800;font-size:12px}
+.tg-short{display:none}@media (max-width:480px){.tg-full{display:none}.tg-short{display:inline}}
+@media (max-width:359px){.issue-tag .tg-short{font-size:11px}}
 nav.main{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
 .seg{display:flex;gap:2px;padding:3px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
 .seg a,.navlink{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;text-decoration:none;font-weight:700;font-size:12px;letter-spacing:1.5px;color:var(--muted)}
@@ -279,9 +277,9 @@ footer .inner{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px
 </style>
 
 <header class="top"><div class="wrap"><div class="bar">
-  <a class="brand" href="#this-week" aria-label="20 Blok, current issue"><span class="logo"><b>20</b> BLOK</span><span class="issue-tag">Culture, creativity, and the internet.</span></a>
+  <a class="brand" href="#this-week" aria-label="20 Blok, current issue"><span class="logo"><b>20</b> BLOK</span><span class="issue-tag"><span class="tg-full">Culture, creativity, and the internet.</span><span class="tg-short" aria-hidden="true">Culture, creativity, internet.</span></span></a>
   <nav class="main" aria-label="Main">
-    <div class="seg"><a href="#this-week" data-route="this-week">THIS WEEK</a><a href="#all-time" data-route="all-time">ALL-TIME</a></div>
+    <div class="seg"><a href="#this-week" data-route="this-week">LATEST</a><a href="#all-time" data-route="all-time">ALL-TIME</a></div>
     <a class="navlink" href="#past-issues" data-route="past-issues">PAST ISSUES</a>
     <a class="sub" href="https://lennylesser.beehiiv.com" target="_blank" rel="noopener">SUBSCRIBE</a>
   </nav>
@@ -465,8 +463,6 @@ function gridView(all){
       el("p",{text:"The most uprated pieces across every issue. Issue 7 is the first one counted."})), grid];
   const byId = Object.fromEntries(BLOKS.map(b=>[b.id,b]));
   return [
-    el("section",{class:"howto","aria-label":"How 20 Blok works"}, el("b",{text:"New stories every week. You pick the winners."}),
-      el("ol",{}, el("li",{}, el("span",{text:"1"}),"Read the bloks"), el("li",{}, el("span",{text:"2"}),"Uprate your favorites"), el("li",{}, el("span",{text:"3"}),"The top blok takes the #1 spot"))),
     el("div",{class:"masthead"}, el("p",{text:"Issue 7 · October 2026 · Edited by Lenny Lesser"}), el("p",{class:"tag",text:"Retail Mindset"})),
     el("figure",{class:"cover"}, el("a",{href:"#straight-up","aria-label":"Read Retail Mindset, the editor’s letter",style:"display:block"}, el("img",{src:IMG.cover,alt:"Issue 7 cover: Retail Mindset. Shoppers push carts down aisles stocked with headlines, charts and opinions. Are your opinions actually yours?"}))),
     el("ul",{class:"coverlines","aria-label":"Cover stories"}, COVERLINES.map(id=> el("li",{}, el("a",{href:"#"+id}, el("span",{text:byId[id].name}), el("b",{text:COVERTEXT[id]}))))),
@@ -624,7 +620,7 @@ function render(keepFocus){
   else if (commentsUnsub){ commentsUnsub(); commentsUnsub=null; commentsFor=null; }
 }
 window.addEventListener("hashchange", ()=>render(false));
-// Already on the home grid: the logo (or THIS WEEK) glides back to the top instead of doing nothing.
+// Already on the home grid: the logo (or LATEST) glides back to the top instead of doing nothing.
 document.addEventListener("click", e=>{
   const a=e.target.closest && e.target.closest('a[href="#this-week"]');
   if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;

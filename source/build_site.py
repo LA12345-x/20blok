@@ -560,7 +560,15 @@ ARCH_JS = '''function archNotesView(){
 R('function ytId(u){', ARCH_JS + 'function ytId(u){')
 R('.fig.embed .embed-frame{', '.more-wrap{display:flex;justify-content:center;margin:28px 0 8px}\n.fig.embed .embed-frame{')
 
-# ---------- header switch: THIS WEEK / ALL-TIME slides like a real switch (tap or drag) ----------
+# ---------- home opens on the cover (Lenny, Dec 30, 2026): no how-to box, one issue line, the title is on the art ----------
+R('el("div",{class:"masthead"}', 'el("div",{class:"masthead"+(CUR===ISSUE?" home":"")}')
+R('el("figure",{class:"cover"}, el("a",{href:"/issue-"', 'el("figure",{class:"cover"+(CUR===ISSUE?" home":"")}, el("a",{href:"/issue-"')
+R('.cover img{display:block;', """.masthead.home{border-bottom:0;margin-bottom:0;padding-block:0 12px}
+.masthead.home .tag{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (max-width:699px){.masthead.home p:first-child{font-size:11px;letter-spacing:.06em;white-space:nowrap}.cover.home{margin-inline:calc(50% - 50vw);border-radius:0;box-shadow:none;max-width:none}}
+.cover img{display:block;""")
+
+# ---------- header switch: LATEST / ALL-TIME slides like a real switch (tap or drag) ----------
 R('<div class="seg"><a ', '<div class="seg"><span class="seg-thumb" aria-hidden="true"></span><a ')
 R('.seg a[aria-current="page"]{background:var(--fg);color:var(--ink)}', """.seg{position:relative;touch-action:pan-y;-webkit-user-select:none;user-select:none}
 .seg a{position:relative;z-index:1;transition:color .28s ease;-webkit-user-drag:none}
