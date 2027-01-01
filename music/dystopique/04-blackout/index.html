@@ -74,6 +74,17 @@ main{padding-block:20px 64px}
 .masthead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 24px;padding-block:6px 14px;border-bottom:3px double var(--line);margin-bottom:20px}
 .masthead p{margin:0;font-size:12px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--muted)}
 .masthead .tag{font-family:var(--display);font-weight:800;font-size:18px;letter-spacing:0;text-transform:none;color:var(--fg-soft)}
+.masthead p{margin:0;font-size:13px;font-weight:800;letter-spacing:2.5px;text-transform:uppercase;color:var(--fg-soft)}
+.cover a{transition:transform .25s ease}.cover img{transition:transform .5s ease,filter .3s ease}
+.cover:hover img{transform:scale(1.015);filter:brightness(.92)}
+.cv-open{position:absolute;right:clamp(12px,1.8vw,22px);bottom:clamp(12px,1.8vw,22px);font-family:var(--sans);font-weight:800;font-size:clamp(10px,1.1vw,13px);letter-spacing:.14em;text-transform:uppercase;color:#fff;background:rgba(11,11,12,.82);padding:.6em 1em;border-radius:999px;box-shadow:0 0 0 1px rgba(255,255,255,.18);transition:background .2s,transform .2s}
+.cover:hover .cv-open,.cover a:focus-visible .cv-open{background:var(--red);transform:translateY(-2px)}
+.cv-cap{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;padding:14px 18px 16px;background:var(--panel);text-decoration:none;color:var(--fg);border-top:3px solid var(--red)}
+.cv-cap-k{font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--red)}
+.cv-cap-t{font-family:var(--display);font-weight:800;font-size:clamp(18px,2vw,24px);line-height:1.15}
+.cv-cap-go{margin-left:auto;font-size:12px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}
+.cv-cap:hover .cv-cap-go{color:var(--fg)}
+@media (max-width:560px){.cv-cap-go{margin-left:0;flex-basis:100%}.cv-open{display:none}}
 .masthead .tag .tag-dek{display:block;margin-top:4px;font-family:var(--sans);font-weight:800;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--red)}
 .art-blok{color:inherit;text-decoration:none}
 .art-blok:hover,.art-blok:focus-visible{text-decoration:underline;text-underline-offset:3px}
@@ -972,7 +983,7 @@ function gridView(all){
   const byId = Object.fromEntries(BLOKS.map(b=>[b.id,b]));
   return [
     el("div",{class:"masthead"+(CUR===ISSUE?" home":"")}, el("p",{text:"Issue "+CUR+" · "+meta().month+" · Edited by Lenny Lesser"}), el("p",{class:"tag"}, meta().title, meta().dek ? el("span",{class:"tag-dek",text:meta().dek}) : null)),
-    el("figure",{class:"cover"+(CUR===ISSUE?" home":"")}, el("a",{href:"/issue-"+CUR+"/straight-up","aria-label":"Read "+meta().title+", the editor’s letter",style:"display:block"}, el("img",{src:IMG[meta().cover],alt:meta().cover_alt,onload:e=>{ const i=e.target; if (i.naturalWidth/i.naturalHeight<1.5) i.closest(".cover").classList.add("tall"); }}), meta().frame ? el("span",{class:"cv-frame","aria-hidden":"true"}, el("span",{class:"cv-plate"}, el("b",{text:"20"})," BLOK"), el("span",{class:"cv-stamp"}, el("b",{text:"ISSUE "+String(CUR).padStart(2,"0")}), el("span",{text:meta().month.toUpperCase()}))) : null)),
+    el("figure",{class:"cover"+(CUR===ISSUE?" home":"")}, el("a",{href:"/issue-"+CUR+"/straight-up","aria-label":"Read "+meta().title+", the editor’s letter",style:"display:block"}, el("img",{src:IMG[meta().cover],alt:meta().cover_alt,onload:e=>{ const i=e.target; if (i.naturalWidth/i.naturalHeight<1.5) i.closest(".cover").classList.add("tall"); }}), meta().frame ? el("span",{class:"cv-frame","aria-hidden":"true"}, el("span",{class:"cv-plate"}, el("b",{text:"20"})," BLOK"), el("span",{class:"cv-stamp"}, el("b",{text:"ISSUE "+String(CUR).padStart(2,"0")}), el("span",{text:meta().month.toUpperCase()}))) : null, el("span",{class:"cv-open","aria-hidden":"true",text:"Open the issue →"})), el("a",{class:"cv-cap",href:"/issue-"+CUR+"/straight-up"}, el("span",{class:"cv-cap-k",text:"Issue "+CUR+" · Cover story"}), el("span",{class:"cv-cap-t",text:meta().title}), el("span",{class:"cv-cap-go",text:"Read the editor’s letter →"}))),
     el("ul",{class:"coverlines","aria-label":"Cover stories"}, (ARCHIVE[CUR]?ARCHIVE[CUR].coverlines:COVERLINES.map(x=>"issue-"+ISSUE+"/"+x)).map(id=> el("li",{}, el("a",{href:"/"+id}, el("span",{text:byId[id].name}), el("b",{text:ARCHIVE[CUR]?ARCHIVE[CUR].covertext[id]:COVERTEXT[idParts(id)[1]]}))))),
     CUR===ISSUE ? el("a",{class:"past-tease",href:"/past-issues"}, el("span",{class:"pt-thumbs","aria-hidden":"true"}, PAST.filter(p=>!p.here).slice(0,3).map(p=>el("img",{src:IMG[p.img],alt:"",loading:"lazy"}))), el("span",{class:"pt-copy"}, el("b",{text:"Looking for past issues?"}), " Browse every issue →")) : null,
     el("div",{class:"section-head"}, el("h2",{text:"The Grid"}),
